@@ -1,10 +1,13 @@
 import {
   afterRenderEffect,
   Component,
+  computed,
+  effect,
   ElementRef,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { ChatMessage } from '../../api/models';
@@ -52,22 +55,45 @@ const time = new Intl.DateTimeFormat('pl', { timeStyle: 'short' });
         [value]="draft()"
         (input)="draft.set($any($event.target).value)"
       />
-      <button class="btn btn-primary" [disabled]="!enabled() || !draft().trim()">Wyślij</button>
+      <button class="btn btn-primary" [disabled]="!canSend()">Wyślij</button>
     </form>
   `,
 })
 export class Chat {
   readonly messages = input.required<ChatMessage[]>();
+  readonly me = input.required<string>();
   readonly enabled = input.required<boolean>();
   readonly error = input('');
   readonly sent = output<string>();
 
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   protected readonly draft = signal('');
+  /** Wysłana wiadomość, która jeszcze nie wróciła z serwera. Do tego czasu tekst zostaje w polu. */
+  private readonly pending = signal('');
+  protected readonly canSend = computed(
+    () => this.enabled() && !this.pending() && !!this.draft().trim(),
+  );
   protected follow = true;
+  private lastOwn?: string;
   protected format = (ms: number) => time.format(ms);
 
   constructor() {
+    effect(() => {
+      const last = this.messages()
+        .filter((m) => m.author.id === this.me())
+        .at(-1);
+      const failed = !!this.error() || !this.enabled();
+      untracked(() => {
+        const pending = this.pending();
+        if (!pending) return;
+        if (last && last.id !== this.lastOwn) {
+          if (this.draft().trim() === pending) this.draft.set('');
+          this.pending.set('');
+        } else if (failed) {
+          this.pending.set('');
+        }
+      });
+    });
     afterRenderEffect(() => {
       this.messages();
       const list = this.list().nativeElement;
@@ -83,9 +109,12 @@ export class Chat {
   protected send(event: Event): void {
     event.preventDefault();
     const body = this.draft().trim();
-    if (!body || !this.enabled()) return;
+    if (!this.canSend()) return;
     this.follow = true;
+    this.lastOwn = this.messages()
+      .filter((m) => m.author.id === this.me())
+      .at(-1)?.id;
+    this.pending.set(body);
     this.sent.emit(body);
-    this.draft.set('');
   }
 }

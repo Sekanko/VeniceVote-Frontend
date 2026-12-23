@@ -12,11 +12,11 @@ import { Ballot } from './ballot';
   selector: 'app-poll-page',
   imports: [RouterLink, Ballot, RoomView],
   template: `
-    @if (current(); as poll) {
+    @if (me() && current(); as poll) {
       @if (voting()) {
         <app-ballot [poll]="poll" [busy]="busy()" [error]="error()" (voted)="vote($event)" />
       } @else {
-        <app-room [initial]="poll" />
+        <app-room [initial]="poll" (ballotDue)="current.set($event)" />
       }
     } @else if (loaded.error(); as error) {
       <section class="sheet mx-auto max-w-xl text-center">
@@ -37,7 +37,7 @@ import { Ballot } from './ballot';
 })
 export class PollPage {
   private readonly api = inject(Api);
-  private readonly me = inject(Session).user;
+  protected readonly me = inject(Session).user;
   readonly id = input.required<string>();
 
   protected readonly messageOf = messageOf;

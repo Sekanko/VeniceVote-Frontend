@@ -5,16 +5,19 @@ import {
   effect,
   inject,
   input,
+  Injector,
   linkedSignal,
   OnInit,
+  output,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import type { Poll, PollInput, User } from '../../api/models';
+import { FocusOnShow, focusLater } from '../../core/focus';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
-import { draftOf, inputOf, plural } from '../../shared/poll';
+import { draftOf, inputOf, mustVote } from '../../shared/poll';
 import { SaveTemplate } from '../../shared/save-template';
 import { endOf, formatShare, previewSlices } from '../wheel/geometry';
 import { paintOf, Wheel } from '../wheel/wheel';
@@ -26,14 +29,17 @@ type Phase = 'syncing' | 'gathering' | 'countdown' | 'spinning' | 'done' | 'canc
 
 @Component({
   selector: 'app-room',
-  imports: [RouterLink, Avatar, Chat, ResultDialog, SaveTemplate, Wheel],
+  imports: [RouterLink, Avatar, Chat, FocusOnShow, ResultDialog, SaveTemplate, Wheel],
   templateUrl: './room.html',
 })
 export class RoomView implements OnInit {
   private readonly api = inject(Api);
   private readonly destroyed = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   protected readonly me = inject(Session).user;
   readonly initial = input.required<Poll>();
+  /** Ktoś właśnie przypisał mnie do tej ankiety: najpierw trzeba zagłosować. */
+  readonly ballotDue = output<Poll>();
 
   protected readonly connection = signal<RoomConnection | null>(null);
   protected readonly poll = computed(() => this.connection()?.poll() ?? this.initial());
@@ -66,7 +72,7 @@ export class RoomView implements OnInit {
     const spin = this.poll().spin;
     return spin?.slices.find((s) => s.optionId === spin.winnerOptionId);
   });
-  /** Kto widział koło w ruchu, dostaje okno z wynikiem. W historii wynik jest po prostu na stronie. */
+  /** Kto czekał w pokoju albo widział koło w ruchu, dostaje okno z wynikiem. W historii wynik jest po prostu na stronie. */
   private readonly witnessed = signal(false);
   protected readonly dismissed = signal(false);
   protected readonly showResult = computed(
@@ -121,7 +127,6 @@ export class RoomView implements OnInit {
   protected readonly copied = signal('');
   protected readonly share = formatShare;
   protected readonly paint = paintOf;
-  protected votes = (n: number) => plural(n, 'głos', 'głosy', 'głosów');
 
   constructor() {
     // Budzik na najbliższą granicę fazy; w odliczaniu co sekundę.
@@ -129,12 +134,17 @@ export class RoomView implements OnInit {
       const spin = this.spin();
       const phase = this.phase();
       this.time();
+      if (phase === 'gathering' || phase === 'countdown' || phase === 'spinning')
+        this.witnessed.set(true);
       if (!spin || (phase !== 'countdown' && phase !== 'spinning')) return;
-      this.witnessed.set(true);
       const left = (phase === 'countdown' ? spin.startAt : endOf(spin)) - this.now();
       const wait = phase === 'countdown' ? left % 1000 || 1000 : left;
       const timer = setTimeout(() => this.time.set(this.now()), Math.max(4, wait + 2));
       onCleanup(() => clearTimeout(timer));
+    });
+    effect(() => {
+      const me = this.me();
+      if (me && mustVote(this.poll(), me.id)) this.ballotDue.emit(this.poll());
     });
   }
 
@@ -152,6 +162,11 @@ export class RoomView implements OnInit {
     const connection = this.connection();
     connection?.error.set('');
     connection?.send({ type: 'chat', body });
+  }
+
+  protected keepPoll(): void {
+    this.confirming.set(null);
+    focusLater('owner', this.injector);
   }
 
   protected async run(action: 'close' | 'cancel'): Promise<void> {

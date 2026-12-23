@@ -11,6 +11,7 @@ interface Sample {
  */
 export class ServerClock {
   private samples: Sample[] = [];
+  private stale = false;
   /** Do pierwszej odpowiedzi serwera nie wiemy, która jest godzina, a zegarowi urządzenia nie ufamy. */
   readonly synced = signal(false);
 
@@ -19,8 +20,15 @@ export class ServerClock {
   /** Znacznik do wysłania w wiadomości ping. */
   readonly stamp = (): number => this.local();
 
+  /** Po uśpieniu urządzenia performance.now() mogło stać, więc stare próbki kłamią. */
+  distrust(): void {
+    this.stale = true;
+  }
+
   record(sentAt: number, serverTime: number): void {
     const receivedAt = this.local();
+    if (this.stale) this.samples = [];
+    this.stale = false;
     this.samples.push({
       roundTrip: receivedAt - sentAt,
       offset: serverTime - (sentAt + receivedAt) / 2,

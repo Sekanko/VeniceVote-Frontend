@@ -29,6 +29,7 @@ export class RoomConnection {
     private readonly load: (id: string) => Promise<Poll>,
   ) {
     this.poll = signal(initial);
+    document.addEventListener('visibilitychange', this.wake);
     this.connect();
   }
 
@@ -40,10 +41,24 @@ export class RoomConnection {
 
   stop(): void {
     this.stopped = true;
+    document.removeEventListener('visibilitychange', this.wake);
     clearInterval(this.sync);
     clearTimeout(this.retry);
     this.socket?.close();
   }
+
+  private readonly ping = () => this.send({ type: 'ping', clientTime: this.clock.stamp() });
+
+  private measure(): void {
+    this.ping();
+    for (let i = 1; i < 5; i++) setTimeout(this.ping, i * 120);
+  }
+
+  private readonly wake = () => {
+    if (document.visibilityState !== 'visible') return;
+    this.clock.distrust();
+    this.measure();
+  };
 
   private connect(): void {
     const url = new URL(`/api/polls/${this.poll().id}/room`, location.href);
@@ -52,12 +67,11 @@ export class RoomConnection {
     this.socket = socket;
     socket.onopen = () => {
       this.heardAt = performance.now();
-      const ping = () => this.send({ type: 'ping', clientTime: this.clock.stamp() });
-      ping();
-      for (let i = 1; i < 5; i++) setTimeout(ping, i * 120);
+      this.clock.distrust();
+      this.measure();
       this.sync = setInterval(() => {
         if (performance.now() - this.heardAt > SILENCE) socket.close();
-        else ping();
+        else this.ping();
       }, SYNC_EVERY);
     };
     socket.onmessage = (event) => {
