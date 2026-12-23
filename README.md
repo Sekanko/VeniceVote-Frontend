@@ -1,59 +1,34 @@
-# VenicevoteFrontend
+# VeniceVote: frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.1.
+Angular 21 z sygnałami i Tailwindem. Po zbudowaniu to same pliki statyczne; API i pokoje na
+WebSocketach obsługuje osobny backend z repozytorium `VeniceVote`.
 
-## Development server
+## Uruchomienie
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+W `../VeniceVote` uruchom `make auth` (zastępcze logowanie) i w drugim terminalu `make run`. Potem tutaj:
 
 ```bash
-ng generate component component-name
+npm ci
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Strona działa na <http://localhost:4200>, a `/api` przechodzi przez proxy na port 8082.
 
-```bash
-ng generate --help
-```
+## Polecenia
 
-## Building
+| Polecenie              | Co robi                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm test`             | testy jednostkowe: podział i obrót koła, zegar, zasady głosowania                              |
+| `npm run e2e`          | cała gra w trzech przeglądarkach; sam uruchamia backend z `../VeniceVote` lub z `$BACKEND_DIR` |
+| `npm run build`        | wersja produkcyjna w `dist/venicevote-frontend/browser`                                        |
+| `npm run size`         | pilnuje, by początkowy JS miał najwyżej 200 kB po gzip                                         |
+| `npm run api:generate` | typy z `../VeniceVote/api/openapi.yaml`; uruchom po każdej zmianie kontraktu                   |
 
-To build the project run:
+Przed pierwszym `e2e` zainstaluj przeglądarkę: `npx playwright install chromium`.
 
-```bash
-ng build
-```
+## Jak kręci się koło
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Wynik losuje backend i przysyła gotowy opis obrotu: kąt końcowy, chwilę startu i czas trwania.
+Przeglądarka liczy kąt z czasu serwera (`features/wheel/geometry.ts`), więc wszyscy widzą to samo,
+także po odświeżeniu strony. Czas serwera pochodzi z kilku pingów (`features/room/clock.ts`) i nie
+zależy od zegara urządzenia.
