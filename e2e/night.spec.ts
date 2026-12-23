@@ -57,7 +57,7 @@ test('tryb nocny: ustawienie systemu, przełącznik i zapamiętany wybór', asyn
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   expect(await theme(anna)).toBe('night');
-  await expect(anna.locator('app-hero img')).toHaveAttribute('src', 'venezia-noc.webp');
+  await expect(anna.locator('app-hero img[src="venezia-noc.webp"]')).toHaveCSS('opacity', '1');
   await expect(anna.locator('meta[name=theme-color]')).toHaveAttribute('content', '#080e1c');
 
   // Po odświeżeniu noc jest od pierwszego malowania, zanim ruszy aplikacja.
@@ -79,6 +79,40 @@ test('tryb nocny: ustawienie systemu, przełącznik i zapamiętany wybór', asyn
   await expect.poll(() => theme(guest)).toBe('day');
 });
 
+test('zmiana trybu przenika płynnie i nie blokuje strony', async ({ browser }) => {
+  const anna = await login(browser, ANNA);
+  const errors: string[] = [];
+  anna.on('pageerror', (error) => errors.push(error.message));
+  const toggle = anna.getByRole('button', { name: 'Tryb nocny' });
+  const ground = () =>
+    anna.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  const day = await ground();
+  await toggle.click();
+  // Zatrzymujemy przejście w połowie: barwy tła i nocny obraz są wtedy dokładnie pomiędzy.
+  await anna.evaluate(async () => {
+    const dusk = () =>
+      document
+        .getAnimations()
+        .find((a) => a instanceof CSSTransition && a.transitionProperty === '--notte');
+    while (!dusk()) await new Promise(requestAnimationFrame);
+    dusk()!.pause();
+    dusk()!.currentTime = 600;
+  });
+  await expect(anna.locator('app-hero img[src="venezia-noc.webp"]')).toHaveCSS('opacity', '0.5');
+  const between = await ground();
+  expect(between).not.toBe(day);
+  if (shots) await anna.screenshot({ path: `${shots}/zmierzch.png` });
+
+  // W trakcie przenikania strona reaguje, także na ponowne przełączenie.
+  await toggle.click();
+  await expect.poll(() => theme(anna)).toBe('day');
+  await expect.poll(ground).toBe(day);
+  await toggle.click();
+  await anna.getByRole('link', { name: 'Rozpocznij głosowanie' }).click();
+  await expect(anna.getByRole('heading', { name: 'Zacznij od zera' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('tryb nocny i dzienny: czytelny tekst na każdej stronie', async ({ browser }) => {
   const anna = await login(browser, ANNA);
   const phone = await login(browser, BARTEK, { width: 360, height: 740 });
@@ -92,7 +126,7 @@ test('tryb nocny i dzienny: czytelny tekst na każdej stronie', async ({ browser
     for (const mode of ['day', 'night']) {
       if ((await theme(anna)) !== mode)
         await anna.getByRole('button', { name: 'Tryb nocny' }).click();
-      await anna.waitForTimeout(350); // przejścia barw i kulek
+      await anna.waitForTimeout(1500); // zmierzch, świt i ruch kulek
       expect(await faint(anna), `${name}, ${mode}`).toEqual([]);
     }
     if (shots) await anna.screenshot({ path: `${shots}/noc-${name}.png`, fullPage: true });

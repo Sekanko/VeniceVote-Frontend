@@ -131,10 +131,12 @@ test('strona startowa: baner, zaproszenia i publiczne głosowania', async ({ bro
       page.getByRole('button', { name: 'Dołącz: Najlepszy film roku' }).first(),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Zagłosuj: Co gramy' }).first()).toBeVisible();
-    const image = page.locator('app-hero img');
+    const images = page.locator('app-hero img'); // dzień i noc
     await expect
-      .poll(() => image.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth))
-      .toBeGreaterThan(0);
+      .poll(() =>
+        images.evaluateAll((all: HTMLImageElement[]) => all.map((i) => i.naturalWidth > 0)),
+      )
+      .toEqual([true, true]);
     await expectNoSidewaysScroll(page);
   }
   if (shots) {
