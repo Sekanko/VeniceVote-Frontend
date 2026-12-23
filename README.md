@@ -32,3 +32,15 @@ Wynik losuje backend i przysyła gotowy opis obrotu: kąt końcowy, chwilę star
 Przeglądarka liczy kąt z czasu serwera (`features/wheel/geometry.ts`), więc wszyscy widzą to samo,
 także po odświeżeniu strony. Czas serwera pochodzi z kilku pingów (`features/room/clock.ts`) i nie
 zależy od zegara urządzenia.
+
+## Wdrożenie
+
+Pliki trafiają do katalogu, z którego serwuje je wspólne Caddy. Node na serwerze nie jest potrzebny:
+
+```bash
+docker build --output ../www/venicevote .
+```
+
+Nagłówki bezpieczeństwa (CSP) i pamięć podręczną ustawia blok `venicevote.sekankodev.pl` w `../Caddyfile`.
+Strona „Prywatność” obiecuje kopie zapasowe przez 14 dni: zmieniając `BACKUP_RETENTION_DAYS` w backendzie,
+popraw też ją.
