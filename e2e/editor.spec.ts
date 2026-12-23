@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ANNA, expectNoSidewaysScroll, faint, login } from './helpers';
+import { ANNA, expectEvenColumns, expectNoSidewaysScroll, faint, login } from './helpers';
 
 const shots = process.env['SHOTS'];
 
@@ -45,7 +45,7 @@ test('kreator: przyciski są obok nagłówka i zostają na ekranie', async ({ br
   }
 });
 
-test('kreator: sąsiednie ramki są równe, a tytuł bierze się z nazwy szablonu', async ({
+test('kreator: kolumny kończą się równo, a tytuł bierze się z nazwy szablonu', async ({
   browser,
 }) => {
   const anna = await login(browser, ANNA);
@@ -58,22 +58,15 @@ test('kreator: sąsiednie ramki są równe, a tytuł bierze się z nazwy szablon
   await anna.getByRole('link', { name: `Użyj szablonu ${name}` }).click();
   await expect(anna.getByLabel('Pytanie')).toHaveValue(name);
 
-  const frame = async (heading: string) =>
-    (await anna.locator('.sheet').filter({ hasText: heading }).first().boundingBox())!;
-  const expectEven = async () => {
-    const [options, people] = [await frame('Dodaj opcję'), await frame('Kto głosuje')];
-    expect(options.y).toBeCloseTo(people.y, 0);
-    expect(options.height).toBeCloseTo(people.height, 0);
-    expect(options.width).toBeCloseTo(people.width, 0);
-    const whole = people.x + people.width - options.x;
-    expect((await frame('Opcje dodatkowe')).width).toBeCloseTo(whole, 0);
-  };
-  await expectEven();
+  await expect(anna.getByRole('heading', { name: 'Wynik na Discordzie' })).toBeVisible();
+  await expectEvenColumns(anna); // dłuższa prawa
+  if (shots) await anna.screenshot({ path: `${shots}/rowne-start.png`, fullPage: true });
   for (let i = 0; i < 4; i++)
     await anna.getByRole('button', { name: 'Dodaj opcję', exact: true }).click();
   await anna.getByText('Opcje dodatkowe').click();
   await anna.getByRole('button', { name: 'Dodaj opcję specjalną' }).click();
-  await expectEven();
+  await expectEvenColumns(anna); // dłuższa lewa
+  await anna.evaluate(() => scrollTo(0, 0));
   if (shots) await anna.screenshot({ path: `${shots}/rowne.png`, fullPage: true });
 
   await anna.goto('/templates');

@@ -109,3 +109,17 @@ export function faint(page: Page): Promise<string[]> {
     return found;
   });
 }
+
+/** Obie kolumny kreatora zaczynają się i kończą na tej samej wysokości. */
+export async function expectEvenColumns(page: Page): Promise<void> {
+  const columns = await page.locator('app-poll-form > form > .flex').evaluateAll((all) =>
+    all.map((column) => {
+      const sheets = [...column.querySelectorAll('.sheet:not(dialog)')];
+      const boxes = sheets.map((sheet) => sheet.getBoundingClientRect());
+      return { top: boxes[0].top, bottom: boxes.at(-1)!.bottom };
+    }),
+  );
+  expect(columns).toHaveLength(2);
+  expect(columns[0].top).toBeCloseTo(columns[1].top, 0);
+  expect(columns[0].bottom).toBeCloseTo(columns[1].bottom, 0);
+}

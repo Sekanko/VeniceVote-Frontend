@@ -1,5 +1,12 @@
 import { expect, Page, test } from '@playwright/test';
-import { CELINA, expectNoSidewaysScroll, faint, fromProfile, login } from './helpers';
+import {
+  CELINA,
+  expectEvenColumns,
+  expectNoSidewaysScroll,
+  faint,
+  fromProfile,
+  login,
+} from './helpers';
 
 const shots = process.env['SHOTS'];
 /** Zastępczy Discord z `make auth`. */
@@ -66,11 +73,13 @@ test('bot na serwerze, wynik wysłany sam i ponownie z pokoju', async ({ browser
   const preview = creator.getByTestId('discord-preview');
   await expect(preview).toContainText('Wygrywa: Marco (66,7%)');
   await creator.getByText('Własna', { exact: true }).click();
-  const message = creator.getByLabel('Treść wiadomości');
+  const message = creator.getByLabel('Treść wiadomości na Discorda');
   await message.fill(`${title}: płynie **{wynik}**! `);
   await creator.getByRole('button', { name: '{link}' }).click();
   await expect(message).toHaveValue(`${title}: płynie **{wynik}**! {link}`);
   await expect(preview).toContainText('płynie Marco! http');
+  await expectEvenColumns(creator);
+  await creator.evaluate(() => scrollTo(0, 0));
   await look(creator, 'discord-kreator');
   await creator.getByRole('button', { name: 'Rozpocznij głosowanie' }).click();
 
