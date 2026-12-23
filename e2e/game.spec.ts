@@ -1,0 +1,153 @@
+import { expect, test } from '@playwright/test';
+import { addPerson, ANNA, BARTEK, CELINA, expectNoSidewaysScroll, login } from './helpers';
+
+const shots = process.env['SHOTS'];
+
+test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ browser }) => {
+  const anna = await login(browser, ANNA);
+  const bartek = await login(browser, BARTEK, { width: 360, height: 740 });
+  const celina = await login(browser, CELINA, { clockSkew: 5 * 60_000 });
+  const shot = async (page: typeof anna, name: string) => {
+    if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
+  };
+  const title = `Co jemy? ${Date.now()}`;
+
+  // Kreator z zasadą „1, 3 albo wszystkie” i opcją specjalną 10%
+  await anna.getByRole('link', { name: 'Nowa ankieta' }).click();
+  await anna.getByLabel('Pytanie').fill(title);
+  await anna.getByLabel('Opcja 1', { exact: true }).fill('Pizza');
+  await anna.getByLabel('Opcja 1', { exact: true }).press('Enter');
+  for (const [i, label] of ['Sushi', 'Burger', 'Kebab'].entries()) {
+    const field = anna.getByLabel(`Opcja ${i + 2}`, { exact: true });
+    await expect(field).toBeFocused();
+    await field.fill(label);
+    if (i < 2) await field.press('Enter');
+  }
+  await anna.getByText('Opcje dodatkowe').click();
+  const rules = anna.getByRole('group', { name: 'Ile głosów można oddać' });
+  await rules.getByText('3', { exact: true }).click();
+  await rules.getByText('Wszystkie naraz').click();
+  await anna.getByRole('button', { name: 'Dodaj opcję specjalną' }).click();
+  await anna.getByLabel('Nazwa opcji specjalnej 1').fill('Dieta');
+  await expect(anna.getByText('Głosy graczy stanowią 90% koła.')).toBeVisible();
+  await addPerson(anna, BARTEK);
+  await addPerson(anna, CELINA);
+  await shot(anna, 'kreator');
+  await anna.getByRole('button', { name: 'Zapisz jako szablon' }).click();
+  await anna.getByLabel('Nazwa szablonu').fill(title);
+  await anna.getByRole('button', { name: 'Zapisz szablon' }).click();
+  await expect(anna.getByText('Zapisano szablon')).toBeVisible();
+  await anna.getByRole('button', { name: 'Rozpocznij głosowanie' }).click();
+
+  // Głosy: Anna 1, Bartek 3, Celina wszystkie
+  await anna.getByText('Pizza').click();
+  await anna.getByRole('button', { name: 'Oddaj głos' }).click();
+  await expect(anna.getByRole('heading', { name: 'Rada' })).toBeVisible();
+
+  await bartek.reload();
+  await shot(bartek, 'pulpit-360');
+  await bartek.getByRole('link', { name: title }).click();
+  await bartek.getByText('3', { exact: true }).click();
+  for (const option of ['Sushi', 'Burger', 'Kebab']) await bartek.getByText(option).click();
+  await expectNoSidewaysScroll(bartek);
+  await shot(bartek, 'karta-360');
+  await bartek.getByRole('button', { name: 'Oddaj głos' }).click();
+
+  const legend = anna.getByRole('list', { name: 'Udziały w kole' });
+  await expect(legend.getByRole('listitem').filter({ hasText: 'Pizza' })).toContainText('45%');
+  await expect(legend.getByRole('listitem').filter({ hasText: 'Sushi' })).toContainText('15%');
+  await expect(legend.getByRole('listitem').filter({ hasText: 'Dieta' })).toContainText('10%');
+  await expect(anna.getByText(`Czekamy na głosy: ${CELINA}.`)).toBeVisible();
+
+  await celina.goto(anna.url());
+  await celina.getByText('Wszystkie (4)').click();
+  await celina.getByRole('button', { name: 'Oddaj głos' }).click();
+
+  // Czat
+  await bartek.getByLabel('Wiadomość').fill('Byle nie dieta');
+  await bartek.getByRole('button', { name: 'Wyślij' }).click();
+  await expect(celina.getByText('Byle nie dieta')).toBeVisible();
+
+  // Gotowość wszystkich uruchamia koło
+  await anna.getByRole('button', { name: 'Gotowość' }).click();
+  await bartek.getByRole('button', { name: 'Gotowość' }).click();
+  await expect(anna.getByText(`Czekamy na gotowość: ${CELINA}.`)).toBeVisible();
+  await shot(anna, 'pokoj');
+  await expectNoSidewaysScroll(bartek);
+  await shot(bartek, 'pokoj-360');
+  await celina.getByRole('button', { name: 'Gotowość' }).click();
+  await expect(celina.getByText('Koło się kręci…')).toBeVisible();
+  await bartek.reload(); // odświeżenie w trakcie obrotu nie gubi wyniku
+
+  const winners = await Promise.all(
+    [anna, bartek, celina].map(async (page) => {
+      const heading = page.getByRole('dialog').getByRole('heading');
+      await expect(heading).toBeVisible({ timeout: 20_000 });
+      return heading.textContent();
+    }),
+  );
+  expect(new Set(winners).size).toBe(1);
+  await anna.waitForTimeout(400);
+  if (shots) await anna.screenshot({ path: `${shots}/wynik.png` });
+
+  // Start i wynik u wszystkich w odstępie poniżej 100 ms, mimo zegara spieszącego się o 5 minut
+  const seen = await Promise.all([anna, bartek, celina].map((p) => p.evaluate(() => window.seen)));
+  const spread = (times: number[]) => Math.max(...times) - Math.min(...times);
+  const starts = spread([seen[0].spin!, seen[2].spin!]);
+  const ends = spread(seen.map((s) => s.dialog!));
+  test
+    .info()
+    .annotations.push({ type: 'sync', description: `start ${starts} ms, wynik ${ends} ms` });
+  console.log(`Rozrzut: start ${starts} ms, wynik ${ends} ms`);
+  expect(starts).toBeLessThan(100);
+  expect(ends).toBeLessThan(100);
+
+  // Historia i kopia
+  await anna.keyboard.press('Escape');
+  await expect(anna.getByRole('dialog')).toBeHidden();
+  await anna.getByRole('link', { name: 'Historia' }).click();
+  await shot(anna, 'historia');
+  await anna.getByRole('link', { name: title }).click();
+  await expect(anna.getByTestId('result')).toHaveText(winners[0]!);
+  await expect(anna.getByRole('dialog')).toBeHidden(); // stary wynik bez okna
+  await shot(anna, 'pokoj-po');
+  await anna.getByRole('link', { name: 'Powtórz jako nową ankietę' }).click();
+  await expect(anna.getByLabel('Pytanie')).toHaveValue(title);
+  await expect(anna.getByLabel('Nazwa opcji specjalnej 1')).toHaveValue('Dieta');
+
+  // Szablon
+  await anna.getByRole('link', { name: 'Szablony' }).click();
+  await shot(anna, 'szablony');
+  await anna.getByRole('link', { name: `Użyj szablonu ${title}` }).click();
+  await expect(anna.getByLabel('Opcja 4', { exact: true })).toHaveValue('Kebab');
+  await anna.getByRole('link', { name: 'Szablony' }).click();
+  await anna.getByRole('button', { name: `Usuń szablon ${title}` }).click();
+  await anna.getByRole('button', { name: 'Usuń na stałe' }).click();
+  await expect(anna.getByRole('heading', { name: title })).toBeHidden();
+});
+
+test('właściciel zamyka głosowanie wcześniej, a ograniczony ruch zatrzymuje koło do wyniku', async ({
+  browser,
+}) => {
+  const anna = await login(browser, ANNA, { reducedMotion: 'reduce' });
+  await login(browser, BARTEK);
+  await anna.goto('/polls/new');
+  await anna.getByLabel('Pytanie').fill('Film?');
+  await anna.getByLabel('Opcja 1', { exact: true }).fill('Dramat');
+  await anna.getByLabel('Opcja 2', { exact: true }).fill('Komedia');
+  await addPerson(anna, BARTEK);
+  await anna.getByRole('button', { name: 'Rozpocznij głosowanie' }).click();
+  await anna.getByText('Komedia').click();
+  await anna.getByRole('button', { name: 'Oddaj głos' }).click();
+  await anna.getByRole('button', { name: 'Gotowość' }).click();
+  await expect(anna.getByText(`Czekamy na głosy: ${BARTEK}.`)).toBeVisible();
+
+  await anna.getByRole('button', { name: 'Zamknij głosowanie wcześniej' }).click();
+  await anna.getByRole('button', { name: 'Zamknij głosowanie', exact: true }).click();
+  await expect(anna.getByText('Koło się kręci…')).toBeVisible();
+  await anna.waitForTimeout(2000);
+  expect(await anna.locator('app-wheel canvas').getAttribute('data-angle')).toBe('0.0000');
+  await expect(anna.getByRole('dialog').getByRole('heading')).toHaveText('Komedia', {
+    timeout: 20_000,
+  });
+});
