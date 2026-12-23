@@ -27,7 +27,7 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   const title = `Co jemy? ${Date.now()}`;
 
   // Kreator z zasadą „1, 3 albo wszystkie” i opcją specjalną 10%
-  await anna.getByRole('link', { name: 'Nowa ankieta' }).click();
+  await anna.getByRole('link', { name: 'Rozpocznij głosowanie' }).click();
   await anna.getByLabel('Pytanie').fill(title);
   await anna.getByLabel('Opcja 1', { exact: true }).fill('Pizza');
   await anna.getByLabel('Opcja 1', { exact: true }).press('Enter');
@@ -60,7 +60,7 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
 
   await bartek.reload();
   await shot(bartek, 'pulpit-360');
-  await bartek.getByRole('link', { name: title }).click();
+  await bartek.getByRole('link', { name: `Zagłosuj: ${title}` }).click();
   await bartek.getByText('3', { exact: true }).click();
   for (const option of ['Sushi', 'Burger', 'Kebab']) await bartek.getByText(option).click();
   await expectNoSidewaysScroll(bartek);
@@ -257,7 +257,7 @@ test('menu profilu: klawiatura, kliknięcie obok i wylogowanie', async ({ browse
 
   await profile.click();
   // Menu zasłania na telefonie prawą część nagłówka, więc klikamy jego początek.
-  await anna.getByRole('heading', { name: 'Pulpit' }).click({ position: { x: 5, y: 5 } });
+  await anna.getByRole('heading', { level: 1 }).click({ position: { x: 5, y: 5 } });
   await expect(history).toBeHidden();
 
   await fromProfile(anna, 'Historia');
