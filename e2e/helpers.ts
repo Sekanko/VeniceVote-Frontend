@@ -36,7 +36,9 @@ export async function login(browser: Browser, name: string, options: Options = {
   }, clockSkew);
   const page = await context.newPage();
   page.on('console', (message) => {
-    if (message.text().includes('Content Security Policy')) throw new Error(message.text());
+    // „ERROR” na początku wypisuje Angular, gdy coś wywróci się w trakcie rysowania strony.
+    if (/Content Security Policy|^ERROR (?!ApiError)/.test(message.text()))
+      throw new Error(message.text());
   });
   page.on('pageerror', (error) => {
     throw error;

@@ -10,11 +10,12 @@ import {
 import { NavigationFailure } from './core/navigation-failure';
 import { Session } from './core/session';
 import { ProfileMenu } from './shared/profile-menu';
+import { SoundToggle } from './shared/sound-toggle';
 import { ThemeToggle } from './shared/theme-toggle';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ProfileMenu, ThemeToggle],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ProfileMenu, SoundToggle, ThemeToggle],
   host: { class: 'flex min-h-dvh flex-col overflow-x-clip' },
   template: `
     <a
@@ -42,8 +43,13 @@ import { ThemeToggle } from './shared/theme-toggle';
             >
           </nav>
         }
-        <!-- Na telefonie zalogowana osoba przełącza tryb w menu profilu, bo nagłówek ma jeden wiersz. -->
-        <app-theme-toggle class="ml-auto" [class]="session.user() ? 'max-sm:hidden' : ''" />
+        <!-- Na telefonie zalogowana osoba ma te przełączniki w menu profilu, bo nagłówek ma jeden wiersz. -->
+        <div class="ml-auto flex" [class.max-sm:hidden]="session.user()">
+          @if (session.user()) {
+            <app-sound-toggle />
+          }
+          <app-theme-toggle />
+        </div>
         @if (session.user(); as user) {
           <app-profile-menu class="max-sm:ml-auto" [user]="user" (logout)="logout()" />
         }

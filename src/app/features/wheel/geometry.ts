@@ -12,6 +12,9 @@ export function previewSlices(poll: Poll): Slice[] {
   });
 }
 
+/** Tyle arkad ma obręcz koła. */
+export const ARCHES = 24;
+
 export const endOf = (spin: Spin): number => spin.startAt + spin.durationMs;
 
 /** Kąt koła w danej chwili czasu serwera. Zależy tylko od czasu, więc u wszystkich jest taki sam. */

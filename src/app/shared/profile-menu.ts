@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import type { User } from '../api/models';
+import { Sound } from '../core/sound';
 import { Theme } from '../core/theme';
 import { Avatar } from './avatar';
 
@@ -70,6 +71,13 @@ import { Avatar } from './avatar';
       <button
         type="button"
         class="hover:bg-porpora/10 block w-full px-3 py-2.5 text-left sm:hidden"
+        (click)="sound.toggle()"
+      >
+        {{ sound.muted() ? 'Włącz dźwięki' : 'Wycisz dźwięki' }}
+      </button>
+      <button
+        type="button"
+        class="hover:bg-porpora/10 block w-full px-3 py-2.5 text-left sm:hidden"
         (click)="theme.toggle()"
       >
         {{ theme.night() ? 'Tryb dzienny' : 'Tryb nocny' }}
@@ -86,6 +94,7 @@ import { Avatar } from './avatar';
 })
 export class ProfileMenu {
   protected readonly theme = inject(Theme);
+  protected readonly sound = inject(Sound);
   readonly user = input.required<User>();
   readonly logout = output<void>();
 

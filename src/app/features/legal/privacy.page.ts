@@ -158,7 +158,7 @@ import { CONTACT, LEGAL_DATE } from '../../core/contact';
       <p>
         Używamy wyłącznie niezbędnych, dlatego nie pytamy o zgodę: jedno utrzymuje zalogowanie przez
         30 dni, drugie zabezpiecza samo logowanie i znika po 10 minutach. Nie ma tu analityki. Wybór
-        trybu nocnego zostaje w pamięci Twojej przeglądarki.
+        trybu nocnego i wyciszenia dźwięków zostaje w pamięci Twojej przeglądarki.
       </p>
 
       <h2 id="zmiany">9. Zmiany</h2>

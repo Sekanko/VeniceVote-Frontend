@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import type { Slice, Spin } from '../../api/models';
 import { formatShare } from '../../shared/poll';
-import { angleAt, endOf } from './geometry';
+import { angleAt, ARCHES, endOf } from './geometry';
 
 /** Barwy strony, a dalej marmury i pigmenty w tej samej tonacji: tło wycinka i kolor napisu. */
 const PAINTS: [string, string][] = [
@@ -24,7 +24,6 @@ const PAINTS: [string, string][] = [
   ['#3a4a63', '#fbf6ea'],
   ['#a9b08c', '#1e1a17'],
 ];
-const ARCHES = 24;
 const TURN = 2 * Math.PI;
 
 export function paintOf(index: number, count: number): [string, string] {

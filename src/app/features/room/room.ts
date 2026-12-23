@@ -16,11 +16,13 @@ import { Api, messageOf } from '../../api/api';
 import type { Poll, PollInput, User } from '../../api/models';
 import { FocusOnShow, focusLater } from '../../core/focus';
 import { Session } from '../../core/session';
+import { Sound } from '../../core/sound';
 import { Avatar } from '../../shared/avatar';
 import { describeTurnout, draftOf, formatShare, inputOf, mustVote } from '../../shared/poll';
 import { ReportLink } from '../../shared/report';
 import { SaveTemplate } from '../../shared/save-template';
 import { endOf, previewSlices } from '../wheel/geometry';
+import { scoreOf } from '../wheel/score';
 import { paintOf, Wheel } from '../wheel/wheel';
 import { Announce } from './announce';
 import { Chat } from './chat';
@@ -53,6 +55,7 @@ export class RoomView implements OnInit {
   private readonly api = inject(Api);
   private readonly destroyed = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly sound = inject(Sound);
   protected readonly me = inject(Session).user;
   readonly initial = input.required<Poll>();
   /** Ktoś właśnie przypisał mnie do tej ankiety: najpierw trzeba zagłosować. */
@@ -68,6 +71,14 @@ export class RoomView implements OnInit {
   /** Obrót koła pokazujemy dopiero, gdy znamy czas serwera. */
   protected readonly spin = computed(() =>
     this.connection()?.clock.synced() ? this.poll().spin : undefined,
+  );
+  /** Każda zmiana ankiety przysyła nowy obiekt, ale losowanie jest jedno, więc dźwięki planujemy raz. */
+  private readonly score = computed(
+    () => {
+      const spin = this.spin();
+      return spin ? scoreOf(spin) : [];
+    },
+    { equal: (a, b) => a[0]?.at === b[0]?.at },
   );
   protected readonly phase = computed<Phase>(() => {
     if (this.poll().status === 'cancelled') return 'cancelled';
@@ -198,6 +209,10 @@ export class RoomView implements OnInit {
       const timer = setTimeout(() => this.time.set(this.now()), Math.max(4, wait + 2));
       onCleanup(() => clearTimeout(timer));
     });
+    effect((onCleanup) => {
+      const score = this.score(); // pusty, dopóki nie znamy czasu serwera
+      if (score.length && this.sound.running()) onCleanup(this.sound.play(score, this.now));
+    });
     effect(() => {
       if (this.tab() === 'chat') this.readUntil.set(this.messages().at(-1)?.createdAt ?? 0);
     });
@@ -214,6 +229,7 @@ export class RoomView implements OnInit {
     const connection = new RoomConnection(this.initial(), this.api.poll);
     this.connection.set(connection);
     this.destroyed.onDestroy(() => connection.stop());
+    this.destroyed.onDestroy(this.sound.enterRoom());
   }
 
   private readonly calls = {
