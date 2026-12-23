@@ -20,15 +20,6 @@ export function angleAt(spin: Spin, serverNow: number): number {
   return spin.targetAngle * (1 - (1 - progress) ** 4);
 }
 
-/** Indeks wycinka pod wskaźnikiem (godzina 12) po obrocie koła o angle zgodnie z ruchem wskazówek. */
-export function sliceUnderPointer(slices: Slice[], angle: number): number {
-  const turn = 2 * Math.PI;
-  const position = (((-angle % turn) + turn) % turn) / turn;
-  let end = 0;
-  const index = slices.findIndex((s) => position < (end += s.weight));
-  return index < 0 ? slices.length - 1 : index;
-}
-
 export function formatShare(weight: number): string {
   return `${(weight * 100).toLocaleString('pl', { maximumFractionDigits: 1 })}%`;
 }

@@ -3,8 +3,6 @@ import { RouterLink } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import { PollCard } from '../../shared/poll-card';
 
-const active = (p: { status: string }) => p.status === 'voting' || p.status === 'closed';
-
 @Component({
   selector: 'app-dashboard-page',
   imports: [RouterLink, PollCard],
@@ -58,10 +56,10 @@ export class DashboardPage {
   protected readonly lists = resource({
     loader: async () => {
       const [assigned, owned] = await Promise.all([
-        this.api.polls('assigned'),
-        this.api.polls('owned'),
+        this.api.activePolls('assigned'),
+        this.api.activePolls('owned'),
       ]);
-      return { assigned: assigned.items.filter(active), owned: owned.items.filter(active) };
+      return { assigned: assigned.items, owned: owned.items };
     },
   });
 

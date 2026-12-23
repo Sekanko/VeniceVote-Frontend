@@ -57,11 +57,15 @@ export class HistoryPage {
   protected readonly loading = signal(false);
   protected readonly error = signal('');
 
+  /** Numer ostatniego wczytywania; odpowiedzi na starsze pomijamy. */
+  private request = 0;
+
   constructor() {
     void this.load();
   }
 
   protected show(scope: Scope): void {
+    if (scope === this.scope()) return;
     this.scope.set(scope);
     this.items.set([]);
     this.more.set(undefined);
@@ -69,18 +73,18 @@ export class HistoryPage {
   }
 
   protected async load(): Promise<void> {
-    const scope = this.scope();
+    const request = ++this.request;
     this.loading.set(true);
     this.error.set('');
     try {
-      const page = await this.api.polls(scope, this.more());
-      if (scope !== this.scope()) return; // w międzyczasie zmieniono zakładkę
+      const page = await this.api.polls(this.scope(), this.more());
+      if (request !== this.request) return;
       this.items.update((items) => [...items, ...page.items]);
       this.more.set(page.nextBefore);
     } catch (error) {
-      if (scope === this.scope()) this.error.set(messageOf(error));
+      if (request === this.request) this.error.set(messageOf(error));
     } finally {
-      if (scope === this.scope()) this.loading.set(false);
+      if (request === this.request) this.loading.set(false);
     }
   }
 }

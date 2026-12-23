@@ -679,6 +679,8 @@ export interface operations {
     parameters: {
       query: {
         scope: 'owned' | 'assigned';
+        /** @description Tylko ankiety, które czekają na głosy albo na koło */
+        active?: boolean;
         /** @description Wartość `nextBefore` z poprzedniej strony */
         before?: string;
       };

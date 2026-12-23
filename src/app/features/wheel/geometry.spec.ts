@@ -1,5 +1,14 @@
 import type { Poll, Slice, Spin } from '../../api/models';
-import { angleAt, previewSlices, sliceUnderPointer } from './geometry';
+import { angleAt, previewSlices } from './geometry';
+
+/** Indeks wycinka pod wskaźnikiem (godzina 12) po obrocie koła o angle zgodnie z ruchem wskazówek. */
+function sliceUnderPointer(slices: Slice[], angle: number): number {
+  const turn = 2 * Math.PI;
+  const position = (((-angle % turn) + turn) % turn) / turn;
+  let end = 0;
+  const index = slices.findIndex((s) => position < (end += s.weight));
+  return index < 0 ? slices.length - 1 : index;
+}
 
 const user = (id: string) => ({ id, name: id });
 

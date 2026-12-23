@@ -21,6 +21,8 @@ export class Api {
 
   polls = (scope: 'owned' | 'assigned', before?: string) =>
     send(this.http.get<PollPage>('/api/polls', { params: before ? { scope, before } : { scope } }));
+  activePolls = (scope: 'owned' | 'assigned') =>
+    send(this.http.get<PollPage>('/api/polls', { params: { scope, active: true } }));
   poll = (id: string) => send(this.http.get<Poll>(`/api/polls/${id}`));
   createPoll = (input: PollInput) => send(this.http.post<Poll>('/api/polls', input));
   updatePoll = (id: string, input: PollInput) =>
