@@ -4,7 +4,7 @@ import type { User } from '../api/models';
 import { Theme } from '../core/theme';
 import { Avatar } from './avatar';
 
-/** Awatar w nagłówku. Po kliknięciu pokazuje historię, szablony i wylogowanie. */
+/** Awatar w nagłówku. Po kliknięciu pokazuje historię, szablony, Discorda i wylogowanie. */
 @Component({
   selector: 'app-profile-menu',
   imports: [RouterLink, RouterLinkActive, Avatar],
@@ -86,6 +86,7 @@ export class ProfileMenu {
   protected readonly links = [
     { to: '/history', label: 'Historia' },
     { to: '/templates', label: 'Szablony' },
+    { to: '/discord', label: 'Discord' },
   ];
 
   /** Zamyka menu, gdy kliknięcie albo fokus trafia poza nie. */

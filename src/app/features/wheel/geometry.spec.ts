@@ -23,6 +23,7 @@ function poll(special: number, ballots: string[][]): Poll {
     eligibleCount: 3,
     public: false,
     entriesOpen: true,
+    resultOnDiscord: false,
     voteRule: { counts: [1], all: false },
     options: [
       ...basic.map((id) => ({ id, label: id, kind: 'basic' as const })),

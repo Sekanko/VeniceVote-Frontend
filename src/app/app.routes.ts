@@ -60,6 +60,11 @@ export const routes: Routes = [
           import('./features/templates/template-editor.page').then((m) => m.TemplateEditorPage),
       },
       {
+        path: 'discord',
+        title: 'Discord',
+        loadComponent: () => import('./features/discord/discord.page').then((m) => m.DiscordPage),
+      },
+      {
         path: 'history',
         title: 'Historia',
         loadComponent: () => import('./features/history/history.page').then((m) => m.HistoryPage),

@@ -2,6 +2,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import type {
+  AnnounceInput,
+  Discord,
   LogoutResult,
   Poll,
   PollInput,
@@ -39,6 +41,15 @@ export class Api {
   closePoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/close`, null));
   spinPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/spin`, null));
   cancelPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/cancel`, null));
+
+  announcePoll = (id: string, input: AnnounceInput) =>
+    send(this.http.post<Poll>(`/api/polls/${id}/discord`, input));
+
+  discord = () => send(this.http.get<Discord>('/api/discord'));
+  setDiscordChannel = (id: string, channelId: string) =>
+    send(this.http.put<void>(`/api/discord/${id}`, { channelId }));
+  testDiscord = (id: string) => send(this.http.post<void>(`/api/discord/${id}/test`, null));
+  disconnectDiscord = (id: string) => send(this.http.delete<void>(`/api/discord/${id}`));
 
   templates = () => send(this.http.get<Template[]>('/api/templates'));
   template = (id: string) => send(this.http.get<Template>(`/api/templates/${id}`));

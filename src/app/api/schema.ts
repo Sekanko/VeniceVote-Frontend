@@ -308,6 +308,115 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/polls/{id}/discord': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Właściciel wysyła wynik na Discorda, także ponownie albo gdy ankieta nie miała tego w ustawieniach.
+     *     Dopiero po zatrzymaniu koła.
+     */
+    post: operations['announcePoll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/discord': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getDiscord'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/discord/connect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['connectDiscord'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/discord/callback': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['discordCallback'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/discord/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /** @description Ustawia domyślny kanał serwera. */
+    put: operations['setDiscordChannel'];
+    post?: never;
+    /** @description Odłącza serwer od konta. Zaplanowane wiadomości na ten serwer nie zostaną wysłane. */
+    delete: operations['disconnectDiscord'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/discord/{id}/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Wysyła próbną wiadomość na domyślny kanał serwera. */
+    post: operations['testDiscord'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/templates': {
     parameters: {
       query?: never;
@@ -393,6 +502,58 @@ export interface components {
       participants: components['schemas']['ParticipantInput'][];
       /** @description Każdy zalogowany może dołączyć; brak pola oznacza ankietę prywatną */
       public?: boolean;
+      discord?: components['schemas']['DiscordTarget'];
+    };
+    /** @description Dokąd wysłać wynik. Brak pola w ankiecie oznacza, że wynik nie trafia na Discorda. */
+    DiscordTarget: {
+      guildId: string;
+      channelId: string;
+      /** @description `true`: samo po zatrzymaniu koła; `false`: gdy właściciel kliknie w pokoju */
+      auto: boolean;
+      /**
+       * @description Własna treść; pusta oznacza `defaultMessage`. Pola w nawiasach klamrowych zamieniają się na dane:
+       *     `{pytanie}`, `{wynik}`, `{udział}`, `{frekwencja}`, `{koło}`, `{link}`.
+       */
+      message?: string;
+    };
+    PollDiscord: {
+      guildId: string;
+      guildName: string;
+      channelId: string;
+      channelName: string;
+      auto: boolean;
+      message: string;
+      /** Format: int64 */
+      sentAt?: number;
+      /** @description Dlaczego ostatnia próba wysłania się nie udała */
+      problem?: string;
+    };
+    AnnounceInput: {
+      guildId: string;
+      channelId: string;
+      message: string;
+    };
+    ChannelInput: {
+      channelId: string;
+    };
+    DiscordChannel: {
+      id: string;
+      name: string;
+    };
+    DiscordServer: {
+      id: string;
+      name: string;
+      /** @description Domyślny kanał; brak pola, gdy jeszcze go nie wybrano albo bot stracił do niego dostęp */
+      channelId?: string;
+      channels: components['schemas']['DiscordChannel'][];
+      /** @description Dlaczego nie udało się pobrać kanałów */
+      problem?: string;
+    };
+    Discord: {
+      /** @description Czy ta instalacja VeniceVote ma skonfigurowanego bota */
+      enabled: boolean;
+      defaultMessage: string;
+      servers: components['schemas']['DiscordServer'][];
     };
     EntriesInput: {
       open: boolean;
@@ -459,6 +620,9 @@ export interface components {
       entriesOpen: boolean;
       /** @description Kto odrzucił zaproszenie; widzi to tylko właściciel */
       declined?: components['schemas']['User'][];
+      /** @description Właściciel zaplanował wysłanie wyniku na Discorda */
+      resultOnDiscord: boolean;
+      discord?: components['schemas']['PollDiscord'];
       spin?: components['schemas']['Spin'];
     };
     PollSummary: {
@@ -1071,6 +1235,157 @@ export interface operations {
         };
         content?: never;
       };
+    };
+  };
+  announcePoll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AnnounceInput'];
+      };
+    };
+    responses: {
+      /** @description Wysłano */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Poll'];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  getDiscord: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Serwery, do których pytający dodał bota, z kanałami, które bot widzi */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Discord'];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  connectDiscord: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Przekierowanie do Discorda */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  discordCallback: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Powrót do `/discord` z parametrem `added` albo `error` */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  setDiscordChannel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChannelInput'];
+      };
+    };
+    responses: {
+      /** @description Zapisano */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  disconnectDiscord: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Odłączono */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  testDiscord: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Wysłano */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components['responses']['Error'];
     };
   };
   listTemplates: {
