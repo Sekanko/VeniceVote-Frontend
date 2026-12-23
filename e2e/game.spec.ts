@@ -86,7 +86,9 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   await anna.getByRole('button', { name: 'Gotowość' }).click();
   await bartek.getByRole('button', { name: 'Gotowość' }).click();
   await expect(anna.getByText(`Czekamy na gotowość: ${CELINA}.`)).toBeVisible();
+  await anna.waitForTimeout(shots ? 400 : 0); // ballotta wpada do otworu
   await shot(anna, 'pokoj');
+  await shot(celina, 'pokoj-przed');
   await expectNoSidewaysScroll(bartek);
   await shot(bartek, 'pokoj-360');
   await celina.getByRole('button', { name: 'Gotowość' }).click();

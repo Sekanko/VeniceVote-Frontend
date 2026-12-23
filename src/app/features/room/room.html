@@ -50,15 +50,14 @@
     </div>
 
     @if (phase() === 'gathering' && mine(); as player) {
-      <!-- Pieczęć lakowa -->
       <button
         type="button"
-        class="seal font-display mx-auto mt-5 flex size-32 items-center justify-center rounded-full text-lg"
-        [class.pressed]="player.ready"
+        class="ready font-display mx-auto mt-5 flex w-full max-w-72 items-center justify-center gap-3 text-lg"
         [attr.aria-pressed]="player.ready"
         [disabled]="status() !== 'open'"
         (click)="toggleReady()"
       >
+        <span class="ready-slot" aria-hidden="true"><span class="ballotta"></span></span>
         Gotowość
       </button>
       <p class="text-seppia mt-2 text-center">
