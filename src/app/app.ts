@@ -69,6 +69,7 @@ import { ThemeToggle } from './shared/theme-toggle';
     <footer
       class="text-seppia flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 py-6 underline underline-offset-4"
     >
+      <a routerLink="/terms">Regulamin</a>
       <a routerLink="/privacy">Prywatność</a>
       <a routerLink="/report">Zgłoś treść</a>
     </footer>

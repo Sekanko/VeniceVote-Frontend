@@ -135,8 +135,13 @@ test('tryb nocny i dzienny: czytelny tekst na każdej stronie', async ({ browser
   await fromProfile(anna, 'Historia');
   await expect(anna.getByRole('link', { name: title })).toBeVisible();
   await check('historia');
-  await anna.getByRole('link', { name: 'Prywatność' }).click();
+  await anna.locator('footer').getByRole('link', { name: 'Prywatność' }).click();
   await check('prywatnosc');
+  await anna.locator('footer').getByRole('link', { name: 'Regulamin' }).click();
+  await check('regulamin');
+  await anna.locator('footer').getByRole('link', { name: 'Zgłoś treść' }).click();
+  await expect(anna.getByLabel('Dlaczego')).toBeVisible();
+  await check('zgloszenie');
   await anna.getByRole('link', { name: 'Pulpit' }).click();
   await expect(anna.getByRole('heading', { name: 'Publiczne głosowania' })).toBeVisible();
   await check('pulpit');

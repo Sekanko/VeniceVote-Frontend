@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Hero } from '../../shared/hero';
 
 const ERRORS: Record<string, string> = {
@@ -8,7 +9,7 @@ const ERRORS: Record<string, string> = {
 };
 
 @Component({
-  imports: [Hero],
+  imports: [Hero, RouterLink],
   selector: 'app-login-page',
   template: `
     <app-hero>
@@ -24,6 +25,11 @@ const ERRORS: Record<string, string> = {
       <a class="btn btn-primary border-oro! mt-7 px-8! text-xl" [href]="loginUrl()"
         >Zaloguj się przez SekankoAuth</a
       >
+      <p class="mt-4">
+        Logując się, akceptujesz
+        <a routerLink="/terms" class="underline">regulamin</a>. Zobacz też, co robimy z
+        <a routerLink="/privacy" class="underline">Twoimi danymi</a>.
+      </p>
     </app-hero>
   `,
 })

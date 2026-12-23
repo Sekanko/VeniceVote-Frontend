@@ -10,7 +10,12 @@ export const routes: Routes = [
   {
     path: 'privacy',
     title: 'Prywatność',
-    loadComponent: () => import('./features/privacy/privacy.page').then((m) => m.PrivacyPage),
+    loadComponent: () => import('./features/legal/privacy.page').then((m) => m.PrivacyPage),
+  },
+  {
+    path: 'terms',
+    title: 'Regulamin',
+    loadComponent: () => import('./features/legal/terms.page').then((m) => m.TermsPage),
   },
   {
     path: 'report',

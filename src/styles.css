@@ -433,3 +433,35 @@ app-room {
     text-align: center;
   }
 }
+
+@layer components {
+  /* Regulamin i polityka prywatności. */
+  .legal {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: 1.75rem clamp(1.25rem, 5vw, 2.25rem);
+  }
+  .legal > * + * {
+    margin-top: 0.9rem;
+  }
+  .legal h2 {
+    padding-top: 0.9rem;
+    scroll-margin-top: 1rem;
+  }
+  .legal :is(ol, ul) {
+    padding-left: 1.6rem;
+    list-style: disc;
+  }
+  .legal ol {
+    list-style: decimal;
+  }
+  .legal li + li,
+  .legal li > ul {
+    margin-top: 0.4rem;
+  }
+  .legal a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+}
