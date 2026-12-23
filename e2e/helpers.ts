@@ -48,6 +48,12 @@ export async function login(browser: Browser, name: string, options: Options = {
   return page;
 }
 
+/** Otwiera stronę z menu pod awatarem. */
+export async function fromProfile(page: Page, link: string): Promise<void> {
+  await page.getByRole('button', { name: 'Profil:' }).click();
+  await page.getByRole('navigation', { name: 'Profil' }).getByRole('link', { name: link }).click();
+}
+
 export async function addPerson(page: Page, name: string): Promise<void> {
   await page.getByLabel('Dodaj osobę').fill(name);
   await page.getByRole('button', { name: `${name} Dodaj` }).click();

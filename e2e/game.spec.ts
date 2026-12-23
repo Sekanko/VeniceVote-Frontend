@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { addPerson, ANNA, BARTEK, CELINA, expectNoSidewaysScroll, login } from './helpers';
+import {
+  addPerson,
+  ANNA,
+  BARTEK,
+  CELINA,
+  expectNoSidewaysScroll,
+  fromProfile,
+  login,
+} from './helpers';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -113,7 +121,7 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   // Historia i kopia
   await anna.keyboard.press('Escape');
   await expect(anna.getByRole('dialog')).toBeHidden();
-  await anna.getByRole('link', { name: 'Historia' }).click();
+  await fromProfile(anna, 'Historia');
   await shot(anna, 'historia');
   await anna.getByRole('link', { name: title }).click();
   await expect(anna.getByTestId('result')).toHaveText(winners[0]!);
@@ -124,11 +132,11 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   await expect(anna.getByLabel('Nazwa opcji specjalnej 1')).toHaveValue('Dieta');
 
   // Szablon
-  await anna.getByRole('link', { name: 'Szablony' }).click();
+  await fromProfile(anna, 'Szablony');
   await shot(anna, 'szablony');
   await anna.getByRole('link', { name: `Użyj szablonu ${title}` }).click();
   await expect(anna.getByLabel('Opcja 4', { exact: true })).toHaveValue('Kebab');
-  await anna.getByRole('link', { name: 'Szablony' }).click();
+  await fromProfile(anna, 'Szablony');
   await anna.getByRole('button', { name: `Usuń szablon ${title}` }).click();
   await anna.getByRole('button', { name: 'Usuń na stałe' }).click();
   await expect(anna.getByRole('heading', { name: title })).toBeHidden();
@@ -194,4 +202,66 @@ test('niedostępny serwer: komunikat i ponowienie zamiast pustej strony', async 
   await anna.keyboard.press('Shift+Tab');
   const outline = await anna.evaluate(() => getComputedStyle(document.activeElement!).outlineWidth);
   expect(outline).toBe('3px');
+});
+
+test('właściciel wymusza koło bez brakującego głosu i bez gotowości', async ({ browser }) => {
+  const anna = await login(browser, ANNA);
+  const bartek = await login(browser, BARTEK, { width: 360, height: 740 });
+  await login(browser, CELINA);
+  await anna.goto('/polls/new');
+  await anna.getByLabel('Pytanie').fill('Kto zmywa?');
+  await anna.getByLabel('Opcja 1', { exact: true }).fill('Doża');
+  await anna.getByLabel('Opcja 2', { exact: true }).fill('Gondolier');
+  await anna.getByRole('button', { name: `Usuń z ankiety: ${ANNA}` }).click();
+  await addPerson(anna, BARTEK);
+  await addPerson(anna, CELINA);
+  await anna.getByRole('button', { name: 'Rozpocznij głosowanie' }).click();
+  const force = anna.getByRole('button', { name: 'Zakręć kołem teraz' });
+  await expect(force).toBeDisabled(); // nikt jeszcze nie zagłosował
+
+  await bartek.goto(anna.url());
+  await bartek.getByText('Gondolier').click();
+  await bartek.getByRole('button', { name: 'Oddaj głos' }).click();
+  await expect(bartek.getByRole('button', { name: 'Gotowość' })).toBeVisible();
+  await expect(bartek.getByRole('button', { name: 'Zakręć kołem teraz' })).toBeHidden();
+
+  await force.click();
+  await expect(anna.getByText(`Bez głosu zostaną: ${CELINA}.`)).toBeVisible();
+  if (shots) await anna.screenshot({ path: `${shots}/wymuszenie.png`, fullPage: true });
+  await anna.getByRole('button', { name: 'Zakręć teraz' }).click();
+  for (const page of [anna, bartek])
+    await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('Gondolier', {
+      timeout: 20_000,
+    });
+});
+
+test('menu profilu: klawiatura, kliknięcie obok i wylogowanie', async ({ browser }) => {
+  const anna = await login(browser, ANNA, { width: 360, height: 740 });
+  const profile = anna.getByRole('button', { name: `Profil: ${ANNA}` });
+  const history = anna.getByRole('link', { name: 'Historia', exact: true });
+  await expect(history).toBeHidden();
+  const logo = await anna.getByRole('link', { name: 'VeniceVote' }).boundingBox();
+  expect((await profile.boundingBox())!.y).toBeLessThan(logo!.y + logo!.height); // jeden wiersz
+  await profile.focus();
+  await anna.keyboard.press('Enter');
+  await expect(history).toBeVisible();
+  await expectNoSidewaysScroll(anna);
+  if (shots) await anna.screenshot({ path: `${shots}/profil-360.png` });
+  await anna.keyboard.press('Tab');
+  await expect(history).toBeFocused();
+  await anna.keyboard.press('Escape');
+  await expect(history).toBeHidden();
+  await expect(profile).toBeFocused();
+
+  await profile.click();
+  await anna.getByRole('heading', { name: 'Pulpit' }).click();
+  await expect(history).toBeHidden();
+
+  await fromProfile(anna, 'Historia');
+  await expect(anna.getByRole('heading', { name: 'Historia' })).toBeVisible();
+  await expect(history).toBeHidden();
+
+  await profile.click();
+  await anna.getByRole('button', { name: 'Wyloguj' }).click();
+  await expect(anna.getByRole('link', { name: 'Zaloguj przez Sekanko' })).toBeVisible();
 });
