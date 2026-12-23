@@ -19,7 +19,7 @@ import { PollCard } from '../../shared/poll-card';
         Zadaj pytanie i zbierz głosy. Ostatnie słowo, jak w dawnej Wenecji, należy do losu.
       </p>
       <div class="mt-7 flex flex-wrap gap-3">
-        <a routerLink="/polls/new" class="btn btn-primary border-oro! px-7! text-xl"
+        <a routerLink="/polls/start" class="btn btn-primary border-oro! px-7! text-xl"
           >Rozpocznij głosowanie</a
         >
         <button

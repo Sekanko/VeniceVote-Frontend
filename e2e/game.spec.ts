@@ -28,6 +28,7 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
 
   // Kreator z zasadą „1, 3 albo wszystkie” i opcją specjalną 10%
   await anna.getByRole('link', { name: 'Rozpocznij głosowanie' }).click();
+  await anna.getByRole('link', { name: 'Pusta ankieta' }).click();
   await anna.getByLabel('Pytanie').fill(title);
   await anna.getByLabel('Opcja 1', { exact: true }).fill('Pizza');
   await anna.getByLabel('Opcja 1', { exact: true }).press('Enter');
@@ -133,7 +134,20 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   await expect(anna.getByLabel('Pytanie')).toHaveValue(title);
   await expect(anna.getByLabel('Nazwa opcji specjalnej 1')).toHaveValue('Dieta');
 
-  // Szablon
+  // Szablon: wybór na początku nowej ankiety, a potem lista w profilu
+  await anna.getByRole('link', { name: 'Pulpit' }).click();
+  await anna.getByRole('link', { name: 'Rozpocznij głosowanie' }).click();
+  const useIt = anna.getByRole('link', { name: `Użyj szablonu ${title}` });
+  await expect(useIt).toBeVisible();
+  await shot(anna, 'wybor');
+  if (shots) {
+    await anna.setViewportSize({ width: 360, height: 740 });
+    await shot(anna, 'wybor-360');
+    await anna.setViewportSize({ width: 1280, height: 900 });
+  }
+  await useIt.click();
+  await expect(anna.getByLabel('Opcja 4', { exact: true })).toHaveValue('Kebab');
+  await expect(anna.getByLabel('Nazwa opcji specjalnej 1')).toHaveValue('Dieta');
   await fromProfile(anna, 'Szablony');
   await shot(anna, 'szablony');
   await anna.getByRole('link', { name: `Użyj szablonu ${title}` }).click();

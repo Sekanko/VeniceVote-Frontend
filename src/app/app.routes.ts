@@ -22,6 +22,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/polls/dashboard.page').then((m) => m.DashboardPage),
       },
       {
+        path: 'polls/start',
+        title: 'Nowa ankieta',
+        loadComponent: () => import('./features/polls/start.page').then((m) => m.StartPage),
+      },
+      {
         path: 'polls/new',
         title: 'Nowa ankieta',
         loadComponent: () => import('./features/polls/editor.page').then((m) => m.EditorPage),

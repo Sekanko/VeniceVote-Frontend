@@ -15,6 +15,7 @@ const shots = process.env['SHOTS'];
 
 async function fill(page: Page, title: string): Promise<void> {
   await page.getByRole('link', { name: 'Rozpocznij głosowanie' }).click();
+  await page.getByRole('link', { name: 'Pusta ankieta' }).click();
   await page.getByLabel('Pytanie').fill(title);
   await page.getByLabel('Opcja 1', { exact: true }).fill('Murano');
   await page.getByLabel('Opcja 2', { exact: true }).fill('Burano');

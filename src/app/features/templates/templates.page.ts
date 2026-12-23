@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import type { Template } from '../../api/models';
 import { FocusOnShow, focusLater } from '../../core/focus';
-import { describeRule, plural } from '../../shared/poll';
+import { optionsOf, rulesOf } from './template';
 
 @Component({
   selector: 'app-templates-page',
@@ -22,9 +22,7 @@ import { describeRule, plural } from '../../shared/poll';
           <li class="sheet flex flex-col gap-2">
             <h2 class="wrap-anywhere">{{ t.name }}</h2>
             <p class="wrap-anywhere">{{ optionsOf(t) }}</p>
-            <p class="text-seppia">
-              Głosy: {{ describeRule(t.config.voteRule) }}. {{ people(t.participants.length) }}.
-            </p>
+            <p class="text-seppia">{{ rulesOf(t) }}</p>
             <div class="mt-auto flex flex-wrap gap-2 pt-2">
               <a
                 class="btn btn-primary"
@@ -74,11 +72,8 @@ export class TemplatesPage {
   protected readonly deleting = signal<string | null>(null);
   protected readonly error = signal<unknown>(null);
   protected readonly messageOf = messageOf;
-  protected readonly describeRule = describeRule;
-
-  protected people = (n: number) => plural(n, 'osoba', 'osoby', 'osób');
-  protected optionsOf = (t: Template) =>
-    t.config.options.map((o) => (o.percent ? `${o.label} (${o.percent}%)` : o.label)).join(', ');
+  protected readonly optionsOf = optionsOf;
+  protected readonly rulesOf = rulesOf;
 
   protected keep(): void {
     this.deleting.set(null);
