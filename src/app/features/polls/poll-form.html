@@ -1,0 +1,193 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="grid gap-6 lg:grid-cols-2" novalidate>
+  <div class="space-y-6">
+    <section class="sheet">
+      <label class="font-display text-lg" for="title">{{
+        template() ? 'Nazwa szablonu' : 'Pytanie'
+      }}</label>
+      <input
+        id="title"
+        class="field mt-2"
+        formControlName="title"
+        [attr.maxlength]="template() ? 80 : 120"
+        [placeholder]="template() ? 'Np. Piątkowy obiad' : 'Np. Co jemy w piątek?'"
+      />
+    </section>
+
+    <section class="sheet" aria-labelledby="options-title">
+      <h2 id="options-title">Opcje</h2>
+      <ol class="mt-3 space-y-2" formArrayName="basic">
+        @for (control of basic.controls; track control; let i = $index) {
+          <li class="flex gap-2">
+            <input
+              class="field"
+              [id]="'option-' + i"
+              [formControlName]="i"
+              maxlength="80"
+              [attr.aria-label]="'Opcja ' + (i + 1)"
+              [placeholder]="'Opcja ' + (i + 1)"
+              (keydown.enter)="nextOption($event, i)"
+            />
+            @if (basic.length > 2) {
+              <button
+                type="button"
+                class="btn btn-quiet"
+                [attr.aria-label]="'Usuń opcję ' + (i + 1)"
+                (click)="basic.removeAt(i)"
+              >
+                Usuń
+              </button>
+            }
+          </li>
+        }
+      </ol>
+      <button type="button" class="btn mt-3" [disabled]="!canAddBasic()" (click)="addBasic()">
+        Dodaj opcję
+      </button>
+    </section>
+
+    <details
+      class="sheet"
+      [open]="extrasOpen()"
+      (toggle)="extrasOpen.set($any($event.target).open)"
+    >
+      <summary class="font-display cursor-pointer text-xl">Opcje dodatkowe</summary>
+
+      <h3 class="mt-5 text-lg">Ile głosów można oddać</h3>
+      <p class="text-seppia mt-1">
+        Zaznacz jedną lub kilka możliwości. Każda osoba ma równy udział w kole, więc kto wybiera
+        więcej opcji, dzieli go między nie.
+      </p>
+      @if (basicCount() < 2) {
+        <p class="mt-2">Najpierw wpisz opcje.</p>
+      } @else {
+        <app-rule-editor class="mt-3 block" [(rule)]="rule" [max]="basicCount()" />
+      }
+
+      <h3 class="mt-6 text-lg">Opcje specjalne</h3>
+      <p class="text-seppia mt-1">
+        Mają z góry ustalony udział w kole i nie da się na nie głosować. Reszta koła należy do
+        graczy.
+      </p>
+      <ul class="mt-3 space-y-2" formArrayName="special">
+        @for (group of special.controls; track group; let i = $index) {
+          <li class="flex flex-wrap items-center gap-2 sm:flex-nowrap" [formGroupName]="i">
+            <input
+              class="field"
+              formControlName="label"
+              maxlength="80"
+              [attr.aria-label]="'Nazwa opcji specjalnej ' + (i + 1)"
+              placeholder="Np. Decyduje Anna"
+            />
+            <input
+              type="number"
+              class="field w-20! shrink-0"
+              formControlName="percent"
+              min="1"
+              max="99"
+              step="1"
+              [attr.aria-label]="'Udział opcji specjalnej ' + (i + 1) + ' w procentach'"
+            />
+            <span aria-hidden="true">%</span>
+            <button
+              type="button"
+              class="btn btn-quiet"
+              [attr.aria-label]="'Usuń opcję specjalną ' + (i + 1)"
+              (click)="special.removeAt(i)"
+            >
+              Usuń
+            </button>
+          </li>
+        }
+      </ul>
+      <button type="button" class="btn mt-3" [disabled]="!canAddSpecial()" (click)="addSpecial()">
+        Dodaj opcję specjalną
+      </button>
+      @if (special.length) {
+        <div class="mt-4" role="status">
+          <div class="bg-laguna flex h-3" aria-hidden="true">
+            <div class="bg-oro ml-auto" [style.width.%]="specialShare()"></div>
+          </div>
+          <p class="mt-1 font-semibold" [class.text-porpora]="specialShare() > 99">
+            @if (specialShare() > 99) {
+              Opcje specjalne zajmują {{ specialShare() }}%. Mogą zająć najwyżej 99%.
+            } @else {
+              Głosy graczy stanowią {{ 100 - specialShare() }}% koła.
+            }
+          </p>
+        </div>
+      }
+    </details>
+  </div>
+
+  <div class="space-y-6">
+    <section class="sheet" aria-labelledby="people-title">
+      <h2 id="people-title">Kto głosuje</h2>
+      <ul class="mt-3 divide-y divide-black/10">
+        @for (person of people(); track person.user.id) {
+          <li class="py-2">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <app-avatar [user]="person.user" />
+              <span class="min-w-24 flex-1 wrap-anywhere">
+                {{ person.user.name }}
+                <span class="text-seppia block"
+                  >Głosy: {{ describeRule(person.voteRule ?? rule()) }}</span
+                >
+              </span>
+              <button
+                type="button"
+                class="btn btn-quiet"
+                [attr.aria-expanded]="editingRuleOf() === person.user.id"
+                [attr.aria-label]="'Zmień liczbę głosów: ' + person.user.name"
+                (click)="
+                  editingRuleOf.set(editingRuleOf() === person.user.id ? null : person.user.id)
+                "
+              >
+                Zmień
+              </button>
+              <button
+                type="button"
+                class="btn btn-quiet"
+                [attr.aria-label]="'Usuń z ankiety: ' + person.user.name"
+                (click)="removePerson(person.user)"
+              >
+                Usuń
+              </button>
+            </div>
+            @if (editingRuleOf() === person.user.id) {
+              <div class="bg-pergamena mt-2 p-3">
+                <app-rule-editor
+                  [rule]="person.voteRule ?? rule()"
+                  (ruleChange)="setRuleOf(person.user, $event)"
+                  [max]="basicCount()"
+                  [label]="'Ile głosów może oddać ' + person.user.name"
+                />
+                @if (person.voteRule) {
+                  <button
+                    type="button"
+                    class="btn btn-quiet mt-2"
+                    (click)="setRuleOf(person.user, undefined)"
+                  >
+                    Przywróć zasadę ankiety
+                  </button>
+                }
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="py-2">Nikt nie jest jeszcze przypisany.</li>
+        }
+      </ul>
+      <app-user-picker class="mt-4 block" [excluded]="peopleIds()" (picked)="addPerson($event)" />
+    </section>
+
+    @if (problem() || serverError(); as message) {
+      <p role="alert" class="text-porpora font-semibold">{{ message }}</p>
+    }
+    <div class="flex flex-col gap-3">
+      <button class="btn btn-primary" [disabled]="busy()">{{ submitLabel() }}</button>
+      @if (!template()) {
+        <app-save-template [source]="collect" />
+      }
+    </div>
+  </div>
+</form>
