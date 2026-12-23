@@ -37,16 +37,21 @@ import { Avatar } from './avatar';
     <div
       id="profile-menu"
       [hidden]="!open()"
-      class="bg-porpora-dark border-oro absolute top-full right-0 z-20 mt-1 w-56 border py-2 shadow-lg"
+      class="sheet text-inchiostro absolute top-full right-0 z-20 mt-2 w-60"
     >
-      <p class="border-carta/25 mb-2 truncate border-b px-4 pb-2 md:hidden">{{ user().name }}</p>
+      <p class="font-display truncate text-center">{{ user().name }}</p>
+      <div class="my-2 flex items-center gap-2" aria-hidden="true">
+        <span class="bg-oro/60 h-px grow"></span>
+        <span class="ballotta size-2.5!"></span>
+        <span class="bg-oro/60 h-px grow"></span>
+      </div>
       <nav aria-label="Profil">
         @for (link of links; track link.to) {
           <a
             [routerLink]="link.to"
-            routerLinkActive="border-oro!"
+            routerLinkActive="text-porpora font-semibold"
             ariaCurrentWhenActive="page"
-            class="hover:bg-porpora block border-l-4 border-transparent px-4 py-2.5"
+            class="hover:bg-porpora/10 block px-3 py-2.5"
             (click)="open.set(false)"
             >{{ link.label }}</a
           >
@@ -54,7 +59,7 @@ import { Avatar } from './avatar';
       </nav>
       <button
         type="button"
-        class="hover:bg-porpora block w-full border-l-4 border-transparent px-4 py-2.5 text-left"
+        class="text-porpora hover:bg-porpora/10 block w-full px-3 py-2.5 text-left"
         (click)="open.set(false); logout.emit()"
       >
         Wyloguj

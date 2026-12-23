@@ -15,7 +15,6 @@
   --color-oro: #c9a227;
   --color-oro-light: #e3c25a;
   --color-laguna: #1f4e4a;
-  --color-laguna-dark: #10302e;
   --color-pergamena: #f3e9d2;
   --color-carta: #fbf6ea;
   --color-inchiostro: #1e1a17;
@@ -67,6 +66,7 @@
 
 @layer components {
   .sheet {
+    --focus: var(--color-porpora); /* także wtedy, gdy kartka leży na ciemnym tle */
     background: var(--color-carta);
     border: 1px solid color-mix(in srgb, var(--color-oro) 60%, transparent);
     /* Wewnętrzna ramka to cień, bo outline musi zostać wolny dla fokusu. */
@@ -137,6 +137,17 @@
   .chip:has(:focus-visible) {
     outline: 3px solid var(--focus, var(--color-porpora));
     outline-offset: 2px;
+  }
+  /* Dukat: złota moneta z wygrawerowanym inicjałem. */
+  .ducat {
+    padding: 3px;
+    background: radial-gradient(circle at 35% 28%, #f7e7ae, var(--color-oro-light) 40%, #a8841f);
+    border: 1px solid #7d6212;
+    box-shadow:
+      inset 0 0 0 2px var(--color-oro),
+      inset 0 0 0 3px rgb(90 18 32 / 0.35),
+      0 1px 3px rgb(0 0 0 / 0.35);
+    color: var(--color-porpora-dark);
   }
   /* Ballotta: kulka, którą głosowano w Wenecji i od której pochodzi angielskie „ballot”. */
   .ballotta {

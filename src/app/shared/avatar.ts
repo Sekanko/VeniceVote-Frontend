@@ -1,17 +1,22 @@
 import { Component, computed, input } from '@angular/core';
 import type { User } from '../api/models';
 
-/** Medalion: awatar z Discorda albo inicjał. Nazwa stoi obok, więc dla czytników jest niemy. */
+/** Złoty dukat: awatar z Discorda albo inicjał. Nazwa stoi obok, więc dla czytników jest niemy. */
 @Component({
   selector: 'app-avatar',
   host: {
     'aria-hidden': 'true',
     class:
-      'border-oro bg-laguna font-display inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 text-white',
+      'ducat font-display inline-flex size-9 shrink-0 items-center justify-center rounded-full',
   },
   template: `
     @if (user().avatarUrl; as url) {
-      <img [src]="url" alt="" class="size-full object-cover" referrerpolicy="no-referrer" />
+      <img
+        [src]="url"
+        alt=""
+        class="size-full rounded-full object-cover"
+        referrerpolicy="no-referrer"
+      />
     } @else {
       {{ initial() }}
     }
