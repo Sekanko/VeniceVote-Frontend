@@ -1,7 +1,13 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
+import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  provideRouter,
+  TitleStrategy,
+  withComponentInputBinding,
+  withNavigationErrorHandler,
+} from '@angular/router';
 import { routes } from './app.routes';
+import { NavigationFailure } from './core/navigation-failure';
 import { sessionExpired } from './core/session';
 import { VeniceTitle } from './core/title';
 
@@ -9,7 +15,14 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([sessionExpired])),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withNavigationErrorHandler((error) => {
+        console.error(error.error);
+        inject(NavigationFailure).url.set(error.url);
+      }),
+    ),
     { provide: TitleStrategy, useClass: VeniceTitle },
   ],
 };

@@ -1,5 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  NavigationStart,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { NavigationFailure } from './core/navigation-failure';
 import { Session } from './core/session';
 import { Avatar } from './shared/avatar';
 
@@ -14,7 +22,7 @@ import { Avatar } from './shared/avatar';
       class="btn btn-primary absolute -top-20 left-2 z-10 focus:top-2"
       >Przejdź do treści</a
     >
-    <header class="bg-porpora-dark text-carta">
+    <header class="dark-surface bg-porpora-dark text-carta">
       <div
         class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-6 px-4 pt-3 pb-1"
       >
@@ -48,6 +56,12 @@ import { Avatar } from './shared/avatar';
     @if (error()) {
       <p role="alert" class="bg-porpora text-carta px-4 py-2 text-center">{{ error() }}</p>
     }
+    @if (failure.url(); as url) {
+      <div role="alert" class="bg-porpora text-carta px-4 py-2 text-center">
+        Nie udało się otworzyć strony. Sprawdź połączenie.
+        <a class="ml-2 underline" [href]="url">Spróbuj ponownie</a>
+      </div>
+    }
     <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl grow px-4 py-6 outline-none">
       <router-outlet />
     </main>
@@ -58,12 +72,21 @@ import { Avatar } from './shared/avatar';
 })
 export class App {
   protected readonly session = inject(Session);
+  protected readonly failure = inject(NavigationFailure);
   protected readonly error = signal('');
   protected readonly links = [
     { to: '/', label: 'Pulpit' },
     { to: '/templates', label: 'Szablony' },
     { to: '/history', label: 'Historia' },
   ];
+
+  constructor() {
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (event instanceof NavigationStart) this.failure.url.set('');
+      });
+  }
 
   protected skip(event: Event): void {
     event.preventDefault(); // <base href> zamieniłby #main na stronę główną
