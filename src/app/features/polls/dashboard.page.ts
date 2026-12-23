@@ -7,10 +7,12 @@ import { Decline } from '../../shared/decline';
 import { Hero } from '../../shared/hero';
 import { LoadFailure } from '../../shared/load-failure';
 import { PollCard } from '../../shared/poll-card';
+import { Removals } from '../../shared/removals';
+import { ReportLink } from '../../shared/report';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, Decline, Hero, LoadFailure, PollCard],
+  imports: [RouterLink, Decline, Hero, LoadFailure, PollCard, Removals, ReportLink],
   host: { '(document:visibilitychange)': 'refresh()' },
   template: `
     <app-hero>
@@ -33,6 +35,7 @@ import { PollCard } from '../../shared/poll-card';
       </div>
     </app-hero>
 
+    <app-removals />
     <p role="status" class="mt-6 empty:hidden">{{ notice() }}</p>
     @if (lists.error(); as error) {
       <app-load-failure class="mt-8" [error]="error" (retry)="lists.reload()" />
@@ -51,6 +54,11 @@ import { PollCard } from '../../shared/poll-card';
                     >Zagłosuj</a
                   >
                   <app-decline [poll]="poll" (declined)="declined(poll)" />
+                  <app-report-link
+                    class="ml-auto"
+                    [poll]="poll.id"
+                    [label]="'Zgłoś ankietę: ' + poll.title"
+                  />
                 </app-poll-card>
               </li>
             }
@@ -99,6 +107,11 @@ import { PollCard } from '../../shared/poll-card';
                   >
                     Dołącz
                   </button>
+                  <app-report-link
+                    class="ml-auto"
+                    [poll]="poll.id"
+                    [label]="'Zgłoś ankietę: ' + poll.title"
+                  />
                 </app-poll-card>
               </li>
             }

@@ -1,4 +1,13 @@
-import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import type { User } from '../api/models';
 import { Theme } from '../core/theme';
@@ -47,7 +56,7 @@ import { Avatar } from './avatar';
         <span class="bg-oro/60 h-px grow"></span>
       </div>
       <nav aria-label="Profil">
-        @for (link of links; track link.to) {
+        @for (link of links(); track link.to) {
           <a
             [routerLink]="link.to"
             routerLinkActive="text-porpora font-semibold"
@@ -83,11 +92,12 @@ export class ProfileMenu {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
   protected readonly open = signal(false);
-  protected readonly links = [
+  protected readonly links = computed(() => [
     { to: '/history', label: 'Historia' },
     { to: '/templates', label: 'Szablony' },
     { to: '/discord', label: 'Discord' },
-  ];
+    ...(this.user().admin ? [{ to: '/reports', label: 'Zgłoszenia treści' }] : []),
+  ]);
 
   /** Zamyka menu, gdy kliknięcie albo fokus trafia poza nie. */
   protected leave(target: EventTarget | null): void {

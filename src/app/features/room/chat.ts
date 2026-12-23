@@ -14,12 +14,13 @@ import {
 } from '@angular/core';
 import type { ChatMessage } from '../../api/models';
 import { Avatar } from '../../shared/avatar';
+import { ReportLink } from '../../shared/report';
 
 const time = new Intl.DateTimeFormat('pl', { timeStyle: 'short' });
 
 @Component({
   selector: 'app-chat',
-  imports: [Avatar],
+  imports: [Avatar, ReportLink],
   host: { class: 'sheet flex min-h-0 flex-col' },
   template: `
     <h2>Rozmowa</h2>
@@ -37,6 +38,14 @@ const time = new Intl.DateTimeFormat('pl', { timeStyle: 'short' });
           <div class="min-w-0">
             <span class="font-semibold wrap-anywhere">{{ message.author.name }}</span>
             <time class="text-seppia ml-2">{{ format(message.createdAt) }}</time>
+            @if (message.author.id !== me()) {
+              <app-report-link
+                class="ml-2"
+                [poll]="poll()"
+                [message]="message.id"
+                [label]="'Zgłoś wiadomość: ' + message.author.name"
+              />
+            }
             <p class="wrap-anywhere whitespace-pre-line">{{ message.body }}</p>
           </div>
         </li>
@@ -64,6 +73,7 @@ const time = new Intl.DateTimeFormat('pl', { timeStyle: 'short' });
 export class Chat {
   readonly messages = input.required<ChatMessage[]>();
   readonly me = input.required<string>();
+  readonly poll = input.required<string>();
   readonly enabled = input.required<boolean>();
   readonly error = input('');
   readonly sent = output<string>();

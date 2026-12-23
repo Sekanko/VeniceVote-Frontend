@@ -18,6 +18,7 @@ import { FocusOnShow, focusLater } from '../../core/focus';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
 import { describeTurnout, draftOf, formatShare, inputOf, mustVote } from '../../shared/poll';
+import { ReportLink } from '../../shared/report';
 import { SaveTemplate } from '../../shared/save-template';
 import { endOf, previewSlices } from '../wheel/geometry';
 import { paintOf, Wheel } from '../wheel/wheel';
@@ -35,7 +36,17 @@ type OwnerAction = 'spin' | 'close' | 'cancel';
 
 @Component({
   selector: 'app-room',
-  imports: [RouterLink, Announce, Avatar, Chat, FocusOnShow, ResultDialog, SaveTemplate, Wheel],
+  imports: [
+    RouterLink,
+    Announce,
+    Avatar,
+    Chat,
+    FocusOnShow,
+    ReportLink,
+    ResultDialog,
+    SaveTemplate,
+    Wheel,
+  ],
   templateUrl: './room.html',
 })
 export class RoomView implements OnInit {

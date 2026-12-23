@@ -3,11 +3,16 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import type {
   AnnounceInput,
+  DecisionInput,
   Discord,
   LogoutResult,
   Poll,
   PollInput,
   PollPage,
+  Removal,
+  Report,
+  ReportInput,
+  ReportReceipt,
   Template,
   TemplateInput,
   User,
@@ -50,6 +55,13 @@ export class Api {
     send(this.http.put<void>(`/api/discord/${id}`, { channelId }));
   testDiscord = (id: string) => send(this.http.post<void>(`/api/discord/${id}/test`, null));
   disconnectDiscord = (id: string) => send(this.http.delete<void>(`/api/discord/${id}`));
+
+  report = (input: ReportInput) => send(this.http.post<ReportReceipt>('/api/reports', input));
+  reports = () => send(this.http.get<Report[]>('/api/reports'));
+  decideReport = (number: number, input: DecisionInput) =>
+    send(this.http.post<void>(`/api/reports/${number}/decision`, input));
+  removals = () => send(this.http.get<Removal[]>('/api/removals'));
+  dismissRemoval = (number: number) => send(this.http.delete<void>(`/api/removals/${number}`));
 
   templates = () => send(this.http.get<Template[]>('/api/templates'));
   template = (id: string) => send(this.http.get<Template>(`/api/templates/${id}`));

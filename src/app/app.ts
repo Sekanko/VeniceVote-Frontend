@@ -66,8 +66,11 @@ import { ThemeToggle } from './shared/theme-toggle';
     >
       <router-outlet />
     </main>
-    <footer class="text-seppia px-4 py-6 text-center">
-      <a routerLink="/privacy" class="underline underline-offset-4">Prywatność</a>
+    <footer
+      class="text-seppia flex flex-wrap justify-center gap-x-6 gap-y-2 px-4 py-6 underline underline-offset-4"
+    >
+      <a routerLink="/privacy">Prywatność</a>
+      <a routerLink="/report">Zgłoś treść</a>
     </footer>
   `,
 })

@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/privacy/privacy.page').then((m) => m.PrivacyPage),
   },
   {
+    path: 'report',
+    title: 'Zgłoś treść',
+    loadComponent: () => import('./features/reports/report.page').then((m) => m.ReportPage),
+  },
+  {
     path: '',
     canActivate: [signedIn],
     children: [
@@ -63,6 +68,11 @@ export const routes: Routes = [
         path: 'discord',
         title: 'Discord',
         loadComponent: () => import('./features/discord/discord.page').then((m) => m.DiscordPage),
+      },
+      {
+        path: 'reports',
+        title: 'Zgłoszenia treści',
+        loadComponent: () => import('./features/reports/reports.page').then((m) => m.ReportsPage),
       },
       {
         path: 'history',

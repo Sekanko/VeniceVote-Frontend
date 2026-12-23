@@ -100,6 +100,82 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Dla administratora. Najpierw nierozpatrzone, potem ostatnie decyzje. */
+    get: operations['listReports'];
+    put?: never;
+    /**
+     * @description Zgłoszenie nielegalnej treści, także bez logowania. Z `pollId` (i `messageId`) dołączamy jej kopię;
+     *     bez nich trzeba podać `location`. Kto poda e-mail, dostanie potwierdzenie i decyzję.
+     */
+    post: operations['createReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/reports/{number}/decision': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        number: number;
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Dla administratora. Uznanie zgłoszenia usuwa wskazaną wiadomość albo całą ankietę. */
+    post: operations['decideReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/removals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Moje treści usunięte przez administratora, z uzasadnieniem (art. 17 aktu o usługach cyfrowych). */
+    get: operations['listRemovals'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/removals/{number}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        number: number;
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** @description Zamyka przeczytane uzasadnienie. */
+    delete: operations['dismissRemoval'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/users': {
     parameters: {
       query?: never;
@@ -473,6 +549,66 @@ export interface components {
       avatarUrl?: string;
       /** @description Konto usunięte; tej osoby nie da się już przypisać */
       deleted?: boolean;
+      /** @description Rozpatruje zgłoszenia treści; tylko w odpowiedzi `/api/me` */
+      admin?: boolean;
+    };
+    /** @enum {string} */
+    ReportCategory: 'hate' | 'threats' | 'privacy' | 'sexual' | 'minors' | 'spam' | 'other';
+    ReportInput: {
+      category: components['schemas']['ReportCategory'];
+      reason: string;
+      /** @description Gdzie jest treść; wymagane bez `pollId` */
+      location?: string;
+      pollId?: string;
+      messageId?: string;
+      name?: string;
+      email?: string;
+      /** @description Oświadczenie o dobrej wierze; musi być `true` */
+      goodFaith: boolean;
+    };
+    ReportReceipt: {
+      /** Format: int64 */
+      number: number;
+    };
+    Report: {
+      /** Format: int64 */
+      number: number;
+      category: components['schemas']['ReportCategory'];
+      reason: string;
+      location: string;
+      /** @description Kopia z chwili zgłoszenia; pusta */
+      content: string;
+      /** @description Czy uznanie zgłoszenia usunie wskazaną treść */
+      hasTarget: boolean;
+      /** @description Zgłoszono całą ankietę */
+      wholePoll: boolean;
+      /** @description Nazwa autora treści; pusta */
+      author: string;
+      name: string;
+      email: string;
+      /** Format: int64 */
+      createdAt: number;
+      decision?: components['schemas']['ReportDecision'];
+      statement: string;
+      /** Format: int64 */
+      decidedAt?: number;
+      removed: boolean;
+    };
+    /** @enum {string} */
+    ReportDecision: 'upheld' | 'rejected';
+    DecisionInput: {
+      decision: components['schemas']['ReportDecision'];
+      statement: string;
+    };
+    Removal: {
+      /** Format: int64 */
+      number: number;
+      content: string;
+      /** @description Wiadomość na czacie; inaczej cała ankieta */
+      message: boolean;
+      statement: string;
+      /** Format: int64 */
+      decidedAt: number;
     };
     /**
      * @description Dozwolone liczby głosów. Głosujący wybiera jedną z nich i zaznacza dokładnie tyle opcji.
@@ -906,6 +1042,119 @@ export interface operations {
         content: {
           'application/json': components['schemas']['User'];
         };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  listReports: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Zgłoszenia */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Report'][];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  createReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportInput'];
+      };
+    };
+    responses: {
+      /** @description Przyjęto */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportReceipt'];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  decideReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        number: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DecisionInput'];
+      };
+    };
+    responses: {
+      /** @description Zapisano */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  listRemovals: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Jeszcze niezamknięte uzasadnienia */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Removal'][];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  dismissRemoval: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        number: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Zamknięto */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       default: components['responses']['Error'];
     };

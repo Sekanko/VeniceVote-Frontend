@@ -5,13 +5,14 @@ import type { Poll } from '../../api/models';
 import { Session } from '../../core/session';
 import { Decline } from '../../shared/decline';
 import { mustVote } from '../../shared/poll';
+import { ReportLink } from '../../shared/report';
 import { RoomView } from '../room/room';
 import { Ballot } from './ballot';
 
 /** Jeden adres ankiety: najpierw karta do głosowania, po oddaniu głosu wspólny pokój. */
 @Component({
   selector: 'app-poll-page',
-  imports: [RouterLink, Ballot, Decline, RoomView],
+  imports: [RouterLink, Ballot, Decline, ReportLink, RoomView],
   template: `
     @if (me() && current(); as poll) {
       @if (voting()) {
@@ -22,6 +23,7 @@ import { Ballot } from './ballot';
             [poll]="poll"
             (declined)="leave()"
           />
+          <app-report-link class="mt-3 block text-center" [poll]="poll.id" />
         }
       } @else {
         <app-room [initial]="poll" (ballotDue)="current.set($event)" />

@@ -2,6 +2,9 @@
 <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4">
   <p class="text-seppia leading-tight">
     {{ p.owner.name }} pyta{{ p.public ? ', głosowanie publiczne' : '' }}
+    @if (p.owner.id !== me()?.id) {
+      <app-report-link class="ml-2" [poll]="p.id" />
+    }
   </p>
   <button
     type="button"
@@ -298,6 +301,7 @@
       [class.max-room:hidden]="tab() !== 'chat'"
       [messages]="messages()"
       [me]="me()?.id ?? ''"
+      [poll]="p.id"
       [enabled]="status() === 'open'"
       [error]="status() === 'ended' ? '' : (connection()?.error() ?? '')"
       (sent)="say($event)"
