@@ -57,7 +57,7 @@ import { Avatar } from './shared/avatar';
       <p role="alert" class="bg-porpora text-carta px-4 py-2 text-center">{{ error() }}</p>
     }
     @if (failure.url(); as url) {
-      <div role="alert" class="bg-porpora text-carta px-4 py-2 text-center">
+      <div role="alert" class="dark-surface bg-porpora text-carta px-4 py-2 text-center">
         Nie udało się otworzyć strony. Sprawdź połączenie.
         <a class="ml-2 underline" [href]="url">Spróbuj ponownie</a>
       </div>

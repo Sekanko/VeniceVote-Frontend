@@ -164,6 +164,7 @@ export class RoomView implements OnInit {
     connection?.send({ type: 'chat', body });
   }
 
+  /** Zamyka pytanie o potwierdzenie i oddaje fokus nagłówkowi sekcji. */
   protected keepPoll(): void {
     this.confirming.set(null);
     focusLater('owner', this.injector);
@@ -181,7 +182,7 @@ export class RoomView implements OnInit {
     } catch (error) {
       this.error.set(messageOf(error));
     } finally {
-      this.confirming.set(null);
+      this.keepPoll();
       this.busy.set(false);
     }
   }

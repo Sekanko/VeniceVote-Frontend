@@ -40,9 +40,8 @@ import { describeRule, plural } from '../../shared/poll';
                 >Edytuj</a
               >
               @if (deleting() === t.id) {
-                <button type="button" class="btn" appFocusOnShow (click)="remove(t)">
-                  Usuń na stałe
-                </button>
+                <p class="w-full" appFocusOnShow>Usunąć ten szablon? Nie da się tego cofnąć.</p>
+                <button type="button" class="btn" (click)="remove(t)">Usuń na stałe</button>
                 <button type="button" class="btn btn-quiet" (click)="keep()">Zostaw</button>
               } @else {
                 <button
