@@ -7,14 +7,16 @@ import { formatDate } from './poll';
   selector: 'app-poll-card',
   imports: [RouterLink],
   template: `
-    <a
-      [routerLink]="['/polls', poll().id]"
-      class="sheet hover:border-porpora flex h-full flex-col gap-1"
-    >
-      <span class="font-display text-lg leading-snug wrap-anywhere">{{ poll().title }}</span>
-      <span class="text-seppia">{{ poll().owner.name }}, {{ date() }}</span>
-      <span class="mt-auto pt-2 font-semibold" [class.text-porpora]="needsMe()">{{ state() }}</span>
-    </a>
+    <article class="sheet hover:border-porpora flex h-full flex-col gap-3">
+      <a [routerLink]="['/polls', poll().id]" class="flex grow flex-col gap-1">
+        <span class="font-display text-lg leading-snug wrap-anywhere">{{ poll().title }}</span>
+        <span class="text-seppia">{{ poll().owner.name }}, {{ date() }}</span>
+        <span class="mt-auto pt-2 font-semibold" [class.text-porpora]="needsMe()">{{
+          state()
+        }}</span>
+      </a>
+      <div class="flex flex-wrap items-center gap-2 empty:hidden"><ng-content /></div>
+    </article>
   `,
 })
 export class PollCard {

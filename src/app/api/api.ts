@@ -11,6 +11,9 @@ import type {
   User,
 } from './models';
 
+/** `public` to cudze publiczne ankiety, do których można jeszcze dołączyć. */
+export type Scope = 'owned' | 'assigned' | 'public';
+
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
@@ -19,9 +22,9 @@ export class Api {
   logout = () => send(this.http.post<LogoutResult>('/api/auth/logout', null));
   searchUsers = (q: string) => send(this.http.get<User[]>('/api/users', { params: { q } }));
 
-  polls = (scope: 'owned' | 'assigned', before?: string) =>
+  polls = (scope: Scope, before?: string) =>
     send(this.http.get<PollPage>('/api/polls', { params: before ? { scope, before } : { scope } }));
-  activePolls = (scope: 'owned' | 'assigned') =>
+  activePolls = (scope: Scope) =>
     send(this.http.get<PollPage>('/api/polls', { params: { scope, active: true } }));
   poll = (id: string) => send(this.http.get<Poll>(`/api/polls/${id}`));
   createPoll = (input: PollInput) => send(this.http.post<Poll>('/api/polls', input));
@@ -29,6 +32,10 @@ export class Api {
     send(this.http.put<Poll>(`/api/polls/${id}`, input));
   vote = (id: string, optionIds: string[]) =>
     send(this.http.post<Poll>(`/api/polls/${id}/vote`, { optionIds }));
+  joinPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/join`, null));
+  declinePoll = (id: string) => send(this.http.post<void>(`/api/polls/${id}/decline`, null));
+  setEntries = (id: string, open: boolean) =>
+    send(this.http.put<Poll>(`/api/polls/${id}/entries`, { open }));
   closePoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/close`, null));
   spinPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/spin`, null));
   cancelPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/cancel`, null));
@@ -47,6 +54,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly code = '',
   ) {
     super(message);
   }
@@ -63,6 +71,7 @@ async function send<T>(request: Observable<T>): Promise<T> {
       typeof message === 'string' && error.status > 0
         ? message
         : 'Brak połączenia z serwerem. Spróbuj ponownie.',
+      error.error?.code,
     );
   }
 }

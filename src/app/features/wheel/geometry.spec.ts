@@ -20,6 +20,8 @@ function poll(special: number, ballots: string[][]): Poll {
     status: 'voting',
     owner: user('a'),
     createdAt: 0,
+    public: false,
+    entriesOpen: true,
     voteRule: { counts: [1], all: false },
     options: [
       ...basic.map((id) => ({ id, label: id, kind: 'basic' as const })),

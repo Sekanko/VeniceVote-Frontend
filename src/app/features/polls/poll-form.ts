@@ -70,6 +70,7 @@ export class PollForm implements OnInit {
   protected readonly people = linkedSignal<PollDraft['participants']>(
     () => this.initial()?.participants ?? (this.me() ? [{ user: this.me()! }] : []),
   );
+  protected readonly isPublic = linkedSignal(() => !!this.initial()?.public);
   protected readonly editingRuleOf = signal<string | null>(null);
   protected readonly problem = signal('');
   protected readonly describeRule = describeRule;
@@ -194,6 +195,7 @@ export class PollForm implements OnInit {
       title,
       options,
       voteRule: fit(this.rule()),
+      public: this.isPublic(),
       participants: this.people().map((p) => ({
         user: p.user,
         voteRule: p.voteRule && fit(p.voteRule),
@@ -208,8 +210,8 @@ export class PollForm implements OnInit {
       this.problem.set(this.template() ? 'Wpisz nazwę szablonu.' : 'Wpisz tytuł ankiety.');
       return;
     }
-    if (!this.template() && !input.participants.length) {
-      this.problem.set('Przypisz co najmniej jedną osobę.');
+    if (!this.template() && !input.public && !input.participants.length) {
+      this.problem.set('Przypisz co najmniej jedną osobę albo ustaw głosowanie jako publiczne.');
       return;
     }
     this.saved.emit(input);

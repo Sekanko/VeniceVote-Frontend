@@ -21,8 +21,10 @@ import { Component } from '@angular/core';
       <h2>Kto to widzi</h2>
       <p>
         Każdy zalogowany może znaleźć Cię po nazwie, żeby przypisać Cię do ankiety. Głosy i czat
-        widzą właściciel ankiety i osoby do niej przypisane. Cudze głosy widać dopiero po oddaniu
-        własnego.
+        widzą właściciel ankiety i osoby do niej przypisane, a w ankiecie publicznej także każdy,
+        kto do niej dołączy. Cudze głosy widać dopiero po oddaniu własnego. Tytuł publicznej
+        ankiety, nazwę właściciela i liczbę głosów widzi każdy zalogowany, dopóki można do niej
+        dołączyć. Gdy odrzucisz zaproszenie, dowie się o tym właściciel ankiety.
       </p>
       <h2>Jak długo</h2>
       <p>

@@ -10,6 +10,7 @@ export function draftOf(poll: Poll): PollDraft {
     title: poll.title,
     options: poll.options.map(({ label, kind, percent }) => ({ label, kind, percent })),
     voteRule: poll.voteRule,
+    public: poll.public,
     participants: poll.participants
       .filter((p) => !p.user.deleted) // bez konta nie da się ponownie przypisać
       .map(({ user, voteRule }) => ({ user, voteRule })),

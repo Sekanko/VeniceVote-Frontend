@@ -170,6 +170,63 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/polls/{id}/join': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Dołącza pytającego do głosujących. Tylko ankieta publiczna, z otwartymi zapisami, przed startem koła. */
+    post: operations['joinPoll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/polls/{id}/decline': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Odrzuca zaproszenie. Możliwe tylko przed oddaniem głosu, dopóki trwa głosowanie. */
+    post: operations['declinePoll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/polls/{id}/entries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /** @description Właściciel blokuje albo odblokowuje dołączanie do publicznej ankiety. */
+    put: operations['setEntries'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/polls/{id}/close': {
     parameters: {
       query?: never;
@@ -334,6 +391,11 @@ export interface components {
       options: components['schemas']['OptionInput'][];
       voteRule: components['schemas']['VoteRule'];
       participants: components['schemas']['ParticipantInput'][];
+      /** @description Każdy zalogowany może dołączyć; brak pola oznacza ankietę prywatną */
+      public?: boolean;
+    };
+    EntriesInput: {
+      open: boolean;
     };
     VoteInput: {
       optionIds: string[];
@@ -390,6 +452,11 @@ export interface components {
       options: components['schemas']['PollOption'][];
       voteRule: components['schemas']['VoteRule'];
       participants: components['schemas']['Participant'][];
+      public: boolean;
+      /** @description Ma znaczenie tylko w ankiecie publicznej, dopóki trwa głosowanie */
+      entriesOpen: boolean;
+      /** @description Kto odrzucił zaproszenie; widzi to tylko właściciel */
+      declined?: components['schemas']['User'][];
       spin?: components['schemas']['Spin'];
     };
     PollSummary: {
@@ -402,6 +469,7 @@ export interface components {
       participantCount: number;
       voteCount: number;
       hasVoted: boolean;
+      public: boolean;
       /** @description Etykieta wylosowanej opcji, dopiero po zatrzymaniu koła */
       winner?: string;
     };
@@ -700,7 +768,8 @@ export interface operations {
   listPolls: {
     parameters: {
       query: {
-        scope: 'owned' | 'assigned';
+        /** @description `public` to cudze publiczne ankiety, do których można jeszcze dołączyć */
+        scope: 'owned' | 'assigned' | 'public';
         /** @description Tylko ankiety, które czekają na głosy albo na koło */
         active?: boolean;
         /** @description Wartość `nextBefore` z poprzedniej strony */
@@ -815,6 +884,77 @@ export interface operations {
     };
     responses: {
       /** @description Głos przyjęty */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Poll'];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  joinPoll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Dołączono */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Poll'];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  declinePoll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Pytający nie jest już wśród głosujących */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  setEntries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EntriesInput'];
+      };
+    };
+    responses: {
+      /** @description Zapisano */
       200: {
         headers: {
           [name: string]: unknown;

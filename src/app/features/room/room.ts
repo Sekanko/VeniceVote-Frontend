@@ -112,6 +112,8 @@ export class RoomView implements OnInit {
     const voters = council.filter((p) => p.hasVoted);
     if (this.poll().status === 'voting') {
       const missing = council.filter((p) => !p.hasVoted);
+      if (!council.length)
+        return this.poll().public ? 'Czekamy, aż ktoś dołączy.' : 'Nikt nie jest zaproszony.';
       if (missing.length) return `Czekamy na głosy: ${names(missing)}.`;
     }
     const undecided = voters.filter((p) => p.present && !p.ready);
@@ -196,18 +198,25 @@ export class RoomView implements OnInit {
   }
 
   protected async run(action: OwnerAction): Promise<void> {
+    await this.change((id) => this.calls[action](id));
+    this.keepPoll();
+  }
+
+  protected toggleEntries(): Promise<void> {
+    return this.change((id) => this.api.setEntries(id, !this.poll().entriesOpen));
+  }
+
+  private async change(call: (id: string) => Promise<Poll>): Promise<void> {
     this.busy.set(true);
     this.error.set('');
     try {
-      const id = this.poll().id;
-      const poll = await this.calls[action](id);
+      const poll = await call(this.poll().id);
       // Pokój mógł już przysłać nowszy stan, np. start koła.
       const connection = this.connection();
       if (connection && !connection.poll().spin) connection.poll.set(poll);
     } catch (error) {
       this.error.set(messageOf(error));
     } finally {
-      this.keepPoll();
       this.busy.set(false);
     }
   }
