@@ -49,7 +49,7 @@ import { ThemeToggle } from './shared/theme-toggle';
         }
       </div>
     </header>
-    <div class="pointer-events-none relative z-1 arcade h-14" aria-hidden="true"></div>
+    <div class="arcade pointer-events-none z-1 h-14" aria-hidden="true"></div>
     @if (error()) {
       <p role="alert" class="bg-lacca text-avorio px-4 py-2 text-center">{{ error() }}</p>
     }

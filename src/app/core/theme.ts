@@ -10,10 +10,11 @@ export class Theme {
 
   constructor() {
     effect(() => {
-      const root = document.documentElement;
-      root.dataset['theme'] = this.night() ? 'night' : 'day';
-      const header = getComputedStyle(root).getPropertyValue('--color-portico').trim();
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', header);
+      const night = this.night();
+      document.documentElement.dataset['theme'] = night ? 'night' : 'day';
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', night ? '#080e1c' : '#5a1220'); // barwy portico ze styles.css
     });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ({ matches }) => {
       if (!this.chosen()) this.night.set(matches);
@@ -21,9 +22,10 @@ export class Theme {
   }
 
   toggle(): void {
-    this.night.update((night) => !night);
+    const night = !this.night();
+    this.night.set(night);
     try {
-      localStorage.setItem(KEY, this.night() ? 'night' : 'day');
+      localStorage.setItem(KEY, night ? 'night' : 'day');
     } catch {
       // Bez pamięci przeglądarki wybór obowiązuje do zamknięcia karty.
     }

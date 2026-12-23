@@ -16,50 +16,61 @@
   --color-avorio: #fbf6ea;
   --color-oro: #c9a227;
   --color-oro-light: #e3c25a;
-  /* Zmienne: nocą mają inne wartości, niżej. */
-  --color-porpora: #8b1e2d; /* akcent: linki, obramowania, wyróżniony tekst */
-  --color-allarme: #8b1e2d; /* błędy */
-  --color-laguna: #1f4e4a;
-  --color-verdone: #1f4e4a; /* wypełnienie zaznaczonych */
-  --color-portico: #5a1220; /* nagłówek */
-  --color-pergamena: #f3e9d2; /* tło strony */
-  --color-carta: #fbf6ea; /* kartki */
-  --color-campo: #ffffff; /* pola formularzy */
-  --color-inchiostro: #1e1a17;
-  --color-seppia: #6a5846;
+  /* Zmienne: barwa dzienna, a po niej nocna. */
+  --color-porpora: color-mix(
+    in srgb,
+    #8b1e2d,
+    #e3c25a var(--p)
+  ); /* akcent: linki, obramowania, wyróżniony tekst */
+  --color-allarme: color-mix(in srgb, #8b1e2d, #f2a1a6 var(--p)); /* błędy */
+  --color-laguna: color-mix(in srgb, #1f4e4a, #86cfc2 var(--p));
+  --color-verdone: color-mix(in srgb, #1f4e4a, #2a6760 var(--p)); /* wypełnienie zaznaczonych */
+  --color-portico: color-mix(in srgb, #5a1220, #080e1c var(--p)); /* nagłówek */
+  --color-pergamena: color-mix(in srgb, #f3e9d2, #0c1527 var(--p)); /* tło strony */
+  --color-carta: color-mix(in srgb, #fbf6ea, #15213a var(--p)); /* kartki */
+  --color-campo: color-mix(in srgb, #ffffff, #0e182c var(--p)); /* pola formularzy */
+  --color-inchiostro: color-mix(in srgb, #1e1a17, #ece4d2 var(--p));
+  --color-seppia: color-mix(in srgb, #6a5846, #aab7ce var(--p));
   --font-display: 'Cinzel', serif;
   --font-body: 'EB Garamond', serif;
 }
 
-/* Wenecja nocą: granat laguny, złoto latarni zamiast purpury i gwiazdy w tle. */
+/*
+ * Pora dnia: 0 to dzień, 1 to noc (granat laguny, złoto latarni i gwiazdy). Wszystkie barwy wynikają
+ * z tej jednej liczby, więc przy zmianie trybu cała strona przechodzi płynnie i nadal działa.
+ */
+@property --notte {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+:root {
+  --notte: 0;
+  --p: calc(var(--notte) * 100%);
+  --shade: color-mix(in srgb, rgb(90 18 32 / 0.08), rgb(0 0 0 / 0.35) var(--p));
+  transition: --notte 1.2s ease-in-out;
+}
 :root[data-theme='night'] {
+  --notte: 1;
   color-scheme: dark;
-  --color-porpora: #e3c25a;
-  --color-allarme: #f2a1a6;
-  --color-laguna: #86cfc2;
-  --color-verdone: #2a6760;
-  --color-portico: #080e1c;
-  --color-pergamena: #0c1527;
-  --color-carta: #15213a;
-  --color-campo: #0e182c;
-  --color-inchiostro: #ece4d2;
-  --color-seppia: #aab7ce;
-  --tile: url('/stars.svg');
-  --arcade: url('/arcade-night.svg');
-  --shade: rgb(0 0 0 / 0.35);
 }
 
 @layer base {
-  :root {
-    --tile: url('/lozenge.svg');
-    --arcade: url('/arcade.svg');
-    --shade: rgb(90 18 32 / 0.08);
-  }
   html {
-    background: var(--color-pergamena) var(--tile);
+    position: relative;
+    min-height: 100%;
+    background: var(--color-pergamena) url('/lozenge.svg');
     color: var(--color-inchiostro);
     font-family: var(--font-body);
     font-size: 112.5%;
+  }
+  html::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/stars.svg');
+    opacity: var(--notte);
   }
   h1,
   h2,
@@ -163,7 +174,20 @@
     color: white;
   }
   .arcade {
-    background: var(--arcade) repeat-x;
+    position: relative;
+  }
+  .arcade::before,
+  .arcade::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .arcade::before {
+    background: var(--color-portico);
+    mask: url('/arcade.svg') repeat-x;
+  }
+  .arcade::after {
+    background: url('/arcade-gold.svg') repeat-x;
   }
   /* Ciemne tła, na których porpora byłaby niewidoczna. */
   .dark-surface {
