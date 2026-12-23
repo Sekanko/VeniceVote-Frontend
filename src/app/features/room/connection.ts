@@ -6,6 +6,7 @@ import { ServerClock } from './clock';
 export type Status = 'connecting' | 'open' | 'lost' | 'ended';
 
 const SYNC_EVERY = 20_000;
+const OPENING = 10_000; // tyle czekamy, aż serwer wpuści do pokoju
 const SILENCE = 45_000; // serwer odpowiada na każdy ping, więc tyle ciszy oznacza martwe łącze
 
 /** Połączenie z pokojem: trzyma jego stan i samo wraca po zerwaniu. */
@@ -65,7 +66,9 @@ export class RoomConnection {
     url.protocol = url.protocol.replace('http', 'ws');
     const socket = new WebSocket(url);
     this.socket = socket;
+    const opening = setTimeout(() => socket.close(), OPENING);
     socket.onopen = () => {
+      clearTimeout(opening);
       this.heardAt = performance.now();
       this.clock.distrust();
       this.measure();
@@ -79,6 +82,7 @@ export class RoomConnection {
       this.receive(JSON.parse(event.data));
     };
     socket.onclose = (event) => {
+      clearTimeout(opening);
       clearInterval(this.sync);
       if (this.stopped) return;
       this.seats.set([]);

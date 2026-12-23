@@ -3,20 +3,23 @@ import { RouterLink } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import type { Template } from '../../api/models';
 import { FocusOnShow, focusLater } from '../../core/focus';
+import { LoadFailure } from '../../shared/load-failure';
 import { optionsOf, rulesOf } from './template';
 
 @Component({
   selector: 'app-templates-page',
-  imports: [RouterLink, FocusOnShow],
+  imports: [RouterLink, FocusOnShow, LoadFailure],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 id="templates" tabindex="-1">Szablony</h1>
       <a routerLink="/templates/new" class="btn">Nowy szablon</a>
     </div>
-    @if (templates.error() || error(); as problem) {
+    @if (error(); as problem) {
       <p role="alert" class="text-allarme mt-4">{{ messageOf(problem) }}</p>
     }
-    @if (templates.hasValue()) {
+    @if (templates.error(); as problem) {
+      <app-load-failure class="mt-6" [error]="problem" (retry)="templates.reload()" />
+    } @else if (templates.hasValue()) {
       <ul class="mt-6 grid gap-4 md:grid-cols-2">
         @for (t of templates.value(); track t.id) {
           <li class="sheet flex flex-col gap-2">

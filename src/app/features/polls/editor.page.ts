@@ -2,6 +2,7 @@ import { Component, computed, inject, input, resource, signal } from '@angular/c
 import { Router } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import type { PollInput } from '../../api/models';
+import { LoadFailure } from '../../shared/load-failure';
 import { draftOf } from '../../shared/poll';
 import { draftOfTemplate } from '../templates/template';
 import { PollForm } from './poll-form';
@@ -9,11 +10,11 @@ import { PollForm } from './poll-form';
 /** Nowa ankieta (pusta, z szablonu albo z kopii) i edycja istniejącej. */
 @Component({
   selector: 'app-editor-page',
-  imports: [PollForm],
+  imports: [LoadFailure, PollForm],
   template: `
     <h1 class="mb-5">{{ id() ? 'Edycja ankiety' : 'Nowa ankieta' }}</h1>
     @if (draft.error(); as error) {
-      <p role="alert">{{ messageOf(error) }}</p>
+      <app-load-failure [error]="error" (retry)="draft.reload()" />
     } @else if (draft.isLoading()) {
       <p role="status">Wczytuję…</p>
     } @else {
@@ -34,7 +35,6 @@ export class EditorPage {
   readonly from = input<string>();
   readonly template = input<string>();
 
-  protected readonly messageOf = messageOf;
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   private readonly source = computed(() => ({

@@ -47,7 +47,14 @@ import { Ballot } from './ballot';
               : messageOf(error)
           }}
         </p>
-        <a routerLink="/" class="btn mt-5">Wróć na pulpit</a>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          @if (!code()) {
+            <button type="button" class="btn btn-primary" (click)="loaded.reload()">
+              Spróbuj ponownie
+            </button>
+          }
+          <a routerLink="/" class="btn">Wróć na pulpit</a>
+        </div>
       </section>
     } @else {
       <p role="status">Wczytuję…</p>

@@ -1,20 +1,20 @@
 import { Component, computed, effect, inject, input, model, resource } from '@angular/core';
-import { Api, messageOf } from '../../api/api';
+import { Api } from '../../api/api';
 import type { DiscordTarget } from '../../api/models';
 import { canSendTo, defaultTarget, MessageValues } from '../../shared/discord';
 import { DiscordMessage } from '../../shared/discord-message';
+import { LoadFailure } from '../../shared/load-failure';
 
 /** Sekcja kreatora: czy, kiedy i dokąd wysłać wynik. Bez skonfigurowanego bota jej nie ma. */
 @Component({
   selector: 'app-discord-section',
-  imports: [DiscordMessage],
+  imports: [DiscordMessage, LoadFailure],
   host: { '(window:focus)': 'refresh()' },
   template: `
     @if (discord.error(); as error) {
       <section class="sheet" aria-labelledby="discord-title">
         <h2 id="discord-title">Wynik na Discordzie</h2>
-        <p role="alert" class="text-allarme mt-2">{{ messageOf(error) }}</p>
-        <button type="button" class="btn mt-3" (click)="discord.reload()">Spróbuj ponownie</button>
+        <app-load-failure class="mt-2" [error]="error" (retry)="discord.reload()" />
       </section>
     } @else if (discord.value(); as d) {
       @if (d.enabled) {
@@ -91,7 +91,6 @@ export class DiscordSection {
   readonly target = model<DiscordTarget>();
   readonly values = input.required<MessageValues>();
   protected readonly discord = resource({ loader: () => this.api.discord() });
-  protected readonly messageOf = messageOf;
 
   /** Czy wybrany kanał nadal istnieje. Gdy nie wiemy, rozstrzygnie serwer. */
   readonly valid = computed(() => {

@@ -2,6 +2,7 @@ import { Component, computed, inject, Injector, input, resource, signal } from '
 import { Api, messageOf } from '../../api/api';
 import type { DiscordServer } from '../../api/models';
 import { FocusOnShow, focusLater } from '../../core/focus';
+import { LoadFailure } from '../../shared/load-failure';
 
 const ERRORS: Record<string, string> = {
   access_denied: 'Dodawanie bota zostało anulowane.',
@@ -10,11 +11,11 @@ const ERRORS: Record<string, string> = {
 
 @Component({
   selector: 'app-discord-page',
-  imports: [FocusOnShow],
+  imports: [FocusOnShow, LoadFailure],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 id="discord" tabindex="-1">Discord</h1>
-      @if (discord.value()?.enabled) {
+      @if (discord.hasValue() && discord.value().enabled) {
         <!-- Zwykłe przejście, nie router: serwer odsyła stąd do Discorda. -->
         <a href="/api/discord/connect" class="btn btn-primary">Dodaj bota do serwera</a>
       }
@@ -23,9 +24,8 @@ const ERRORS: Record<string, string> = {
       <p role="alert" class="text-allarme mt-4 font-semibold">{{ failure() }}</p>
     }
     @if (discord.error(); as problem) {
-      <p role="alert" class="text-allarme mt-4">{{ messageOf(problem) }}</p>
-    }
-    @if (discord.value(); as d) {
+      <app-load-failure class="mt-6" [error]="problem" (retry)="discord.reload()" />
+    } @else if (discord.value(); as d) {
       @if (!d.enabled) {
         <p class="sheet mt-6">
           Bot nie jest jeszcze skonfigurowany, więc wyników nie da się tu wysyłać na Discorda.
@@ -130,7 +130,6 @@ export class DiscordPage {
   protected readonly removing = signal('');
   protected readonly note = signal<{ id: string; text: string; failed: boolean } | null>(null);
   private readonly removeError = signal('');
-  protected readonly messageOf = messageOf;
   protected readonly failure = computed(() => {
     const code = this.error();
     return (

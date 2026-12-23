@@ -15,15 +15,21 @@ import type { DiscordTarget, Poll } from '../../api/models';
 import { focusLater } from '../../core/focus';
 import { canSendTo, defaultTarget, describeWheel, MessageValues } from '../../shared/discord';
 import { DiscordMessage } from '../../shared/discord-message';
+import { LoadFailure } from '../../shared/load-failure';
 import { formatDate, formatShare } from '../../shared/poll';
 
 /** Po losowaniu: co stało się z wiadomością na Discorda i wysłanie jej ręcznie. Tylko dla właściciela. */
 @Component({
   selector: 'app-announce',
-  imports: [RouterLink, DiscordMessage],
+  imports: [RouterLink, DiscordMessage, LoadFailure],
   host: { class: 'block' },
   template: `
-    @if (discord.value(); as d) {
+    @if (discord.error(); as problem) {
+      <div class="border-inchiostro/15 border-t pt-3">
+        <h3 class="text-lg">Discord</h3>
+        <app-load-failure class="mt-1" [error]="problem" (retry)="discord.reload()" />
+      </div>
+    } @else if (discord.value(); as d) {
       @if (d.enabled) {
         <div class="border-inchiostro/15 border-t pt-3">
           <h3 id="announce" class="text-lg" tabindex="-1">Discord</h3>

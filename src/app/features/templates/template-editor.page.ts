@@ -2,16 +2,17 @@ import { Component, inject, input, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import type { PollInput } from '../../api/models';
+import { LoadFailure } from '../../shared/load-failure';
 import { PollForm } from '../polls/poll-form';
 import { draftOfTemplate } from './template';
 
 @Component({
   selector: 'app-template-editor-page',
-  imports: [PollForm],
+  imports: [LoadFailure, PollForm],
   template: `
     <h1 class="mb-5">{{ id() ? 'Edycja szablonu' : 'Nowy szablon' }}</h1>
     @if (template.error(); as error) {
-      <p role="alert">{{ messageOf(error) }}</p>
+      <app-load-failure [error]="error" (retry)="template.reload()" />
     } @else if (template.isLoading()) {
       <p role="status">Wczytuję…</p>
     } @else {
@@ -31,7 +32,6 @@ export class TemplateEditorPage {
   private readonly router = inject(Router);
   readonly id = input<string>();
 
-  protected readonly messageOf = messageOf;
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly template = resource({

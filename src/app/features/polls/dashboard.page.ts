@@ -5,11 +5,12 @@ import type { PollSummary } from '../../api/models';
 import { Session } from '../../core/session';
 import { Decline } from '../../shared/decline';
 import { Hero } from '../../shared/hero';
+import { LoadFailure } from '../../shared/load-failure';
 import { PollCard } from '../../shared/poll-card';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, Decline, Hero, PollCard],
+  imports: [RouterLink, Decline, Hero, LoadFailure, PollCard],
   host: { '(document:visibilitychange)': 'refresh()' },
   template: `
     <app-hero>
@@ -34,10 +35,7 @@ import { PollCard } from '../../shared/poll-card';
 
     <p role="status" class="mt-6 empty:hidden">{{ notice() }}</p>
     @if (lists.error(); as error) {
-      <p role="alert" class="mt-8">
-        {{ messageOf(error) }}
-        <button type="button" class="btn btn-quiet" (click)="lists.reload()">Odśwież</button>
-      </p>
+      <app-load-failure class="mt-8" [error]="error" (retry)="lists.reload()" />
     } @else if (lists.value(); as value) {
       <section class="mt-10" aria-labelledby="invitations">
         <h2 id="invitations" #invitations tabindex="-1" class="text-2xl!">Zaproszenia</h2>
@@ -124,7 +122,6 @@ export class DashboardPage {
   private readonly invitations = viewChild<ElementRef<HTMLElement>>('invitations');
   private readonly public = viewChild<ElementRef<HTMLElement>>('public');
 
-  protected readonly messageOf = messageOf;
   protected readonly notice = signal('');
   protected readonly joining = signal(false);
   protected readonly joinError = signal('');

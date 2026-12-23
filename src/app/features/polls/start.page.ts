@@ -1,12 +1,13 @@
 import { Component, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api, messageOf } from '../../api/api';
+import { Api } from '../../api/api';
+import { LoadFailure } from '../../shared/load-failure';
 import { optionsOf, rulesOf } from '../templates/template';
 
 /** Pierwszy krok nowej ankiety: pusty formularz albo zapisany szablon. */
 @Component({
   selector: 'app-start-page',
-  imports: [RouterLink],
+  imports: [RouterLink, LoadFailure],
   template: `
     <h1>Jak zaczynamy?</h1>
     <section
@@ -23,10 +24,7 @@ import { optionsOf, rulesOf } from '../templates/template';
     <section class="mt-10" aria-labelledby="from-template">
       <h2 id="from-template" class="text-2xl!">Użyj szablonu</h2>
       @if (templates.error(); as error) {
-        <p role="alert" class="mt-3">
-          {{ messageOf(error) }}
-          <button type="button" class="btn btn-quiet" (click)="templates.reload()">Odśwież</button>
-        </p>
+        <app-load-failure class="mt-3" [error]="error" (retry)="templates.reload()" />
       } @else if (templates.hasValue()) {
         @if (templates.value().length) {
           <p class="text-seppia">
@@ -63,7 +61,6 @@ import { optionsOf, rulesOf } from '../templates/template';
 export class StartPage {
   private readonly api = inject(Api);
   protected readonly templates = resource({ loader: () => this.api.templates() });
-  protected readonly messageOf = messageOf;
   protected readonly optionsOf = optionsOf;
   protected readonly rulesOf = rulesOf;
 }

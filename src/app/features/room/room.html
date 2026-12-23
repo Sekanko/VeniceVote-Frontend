@@ -25,7 +25,15 @@
     <div class="mt-5 text-center" aria-live="polite">
       @switch (phase()) {
         @case ('syncing') {
-          <p class="text-xl">Wchodzimy do pokoju…</p>
+          <p class="text-xl">
+            {{
+              status() === 'lost'
+                ? 'Pokój jest teraz niedostępny.'
+                : status() === 'ended'
+                  ? 'Nie udało się wejść do pokoju.'
+                  : 'Wchodzimy do pokoju…'
+            }}
+          </p>
         }
         @case ('gathering') {
           <p class="text-xl">{{ waitingFor() }}</p>
