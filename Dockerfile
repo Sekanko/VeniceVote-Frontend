@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build
+RUN npm run build && node scripts/precompress.mjs
 
 FROM scratch
 COPY --from=build /app/dist/venicevote-frontend/browser /
