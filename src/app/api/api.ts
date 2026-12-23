@@ -74,6 +74,9 @@ export class Api {
 
 /** Błąd z komunikatem, który można pokazać użytkownikowi. */
 export class ApiError extends Error {
+  /** Gotowa strona ma skrócone nazwy klas; ta zostaje czytelna w konsoli. */
+  override readonly name = 'ApiError';
+
   constructor(
     readonly status: number,
     message: string,
