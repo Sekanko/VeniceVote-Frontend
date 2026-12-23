@@ -29,6 +29,11 @@ import { PollCard } from '../../shared/poll-card';
         } @else {
           <p class="mt-2">Nic na Ciebie nie czeka. Nowe ankiety pojawią się tutaj.</p>
         }
+        @if (value.moreAssigned) {
+          <p class="mt-3">
+            To 30 najnowszych. Starsze są w <a routerLink="/history" class="underline">historii</a>.
+          </p>
+        }
       </section>
       <section class="mt-10" aria-labelledby="owned">
         <h2 id="owned">Twoje otwarte ankiety</h2>
@@ -42,6 +47,11 @@ import { PollCard } from '../../shared/poll-card';
           <p class="mt-2">
             Nie masz otwartych ankiet. Zakończone są w
             <a routerLink="/history" class="underline">historii</a>.
+          </p>
+        }
+        @if (value.moreOwned) {
+          <p class="mt-3">
+            To 30 najnowszych. Starsze są w <a routerLink="/history" class="underline">historii</a>.
           </p>
         }
       </section>
@@ -59,7 +69,12 @@ export class DashboardPage {
         this.api.activePolls('assigned'),
         this.api.activePolls('owned'),
       ]);
-      return { assigned: assigned.items, owned: owned.items };
+      return {
+        assigned: assigned.items,
+        moreAssigned: !!assigned.nextBefore,
+        owned: owned.items,
+        moreOwned: !!owned.nextBefore,
+      };
     },
   });
 

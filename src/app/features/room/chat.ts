@@ -69,12 +69,14 @@ export class Chat {
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   protected readonly draft = signal('');
   /** Wysłana wiadomość, która jeszcze nie wróciła z serwera. Do tego czasu tekst zostaje w polu. */
-  private readonly pending = signal('');
+  private readonly pending = signal(false);
   protected readonly canSend = computed(
     () => this.enabled() && !this.pending() && !!this.draft().trim(),
   );
   protected follow = true;
   private lastOwn?: string;
+  /** Treść ostatnio wysłanej wiadomości; zostaje po błędzie, bo echo może jeszcze przyjść. */
+  private awaited = '';
   protected format = (ms: number) => time.format(ms);
 
   constructor() {
@@ -84,13 +86,12 @@ export class Chat {
         .at(-1);
       const failed = !!this.error() || !this.enabled();
       untracked(() => {
-        const pending = this.pending();
-        if (!pending) return;
-        if (last && last.id !== this.lastOwn) {
-          if (this.draft().trim() === pending) this.draft.set('');
-          this.pending.set('');
+        if (this.awaited && last && last.id !== this.lastOwn) {
+          if (this.draft().trim() === this.awaited) this.draft.set('');
+          this.awaited = '';
+          this.pending.set(false);
         } else if (failed) {
-          this.pending.set('');
+          this.pending.set(false);
         }
       });
     });
@@ -114,7 +115,8 @@ export class Chat {
     this.lastOwn = this.messages()
       .filter((m) => m.author.id === this.me())
       .at(-1)?.id;
-    this.pending.set(body);
+    this.awaited = body;
+    this.pending.set(true);
     this.sent.emit(body);
   }
 }
