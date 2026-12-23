@@ -1,54 +1,18 @@
 import { expect, Page, test } from '@playwright/test';
-import { addPerson, ANNA, BARTEK, expectNoSidewaysScroll, fromProfile, login } from './helpers';
+import {
+  addPerson,
+  ANNA,
+  BARTEK,
+  expectNoSidewaysScroll,
+  faint,
+  fromProfile,
+  login,
+} from './helpers';
 
 test.describe.configure({ mode: 'parallel' });
 
 const shots = process.env['SHOTS'];
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset['theme']);
-
-/** Teksty o kontraście poniżej WCAG AA. Tło liczymy z przodków; tekst na obrazie pomijamy. */
-function faint(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const context = document
-      .createElement('canvas')
-      .getContext('2d', { willReadFrequently: true })!;
-    const rgba = (color: string) => {
-      context.clearRect(0, 0, 1, 1);
-      context.fillStyle = color;
-      context.fillRect(0, 0, 1, 1);
-      const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
-      return [r, g, b, a / 255];
-    };
-    const over = (top: number[], below: number[]) =>
-      [0, 1, 2].map((i) => top[i] * top[3] + below[i] * (1 - top[3]));
-    const light = (color: number[]) => {
-      const [r, g, b] = color.map((v) => {
-        const c = v / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const found: string[] = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const element = walker.currentNode.parentElement!;
-      const text = walker.currentNode.textContent!.trim();
-      if (!text || !element.checkVisibility({ visibilityProperty: true })) continue;
-      if (element.closest('app-hero, [aria-hidden=true], :disabled, .sr-only, script')) continue;
-      const layers: number[][] = [];
-      for (let e: Element | null = element; e; e = e.parentElement)
-        layers.unshift(rgba(getComputedStyle(e).backgroundColor));
-      const ground = layers.reduce((below, top) => over(top, below), [255, 255, 255]);
-      const style = getComputedStyle(element);
-      const a = light(over(rgba(style.color), ground));
-      const b = light(ground);
-      const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      const large = parseFloat(style.fontSize) >= 24;
-      if (contrast < (large ? 3 : 4.5)) found.push(`${text.slice(0, 40)}: ${contrast.toFixed(2)}`);
-    }
-    return found;
-  });
-}
 
 test('tryb nocny: ustawienie systemu, przełącznik i zapamiętany wybór', async ({ browser }) => {
   const anna = await login(browser, ANNA);

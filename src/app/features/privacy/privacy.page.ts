@@ -16,7 +16,11 @@ import { Component } from '@angular/core';
       <ul class="list-disc space-y-1 pl-6">
         <li>identyfikator konta, nazwę i adres awatara z SekankoAuth, bez adresu e-mail;</li>
         <li>ankiety i szablony, które tworzysz, oraz osoby, które do nich przypisujesz;</li>
-        <li>Twoje głosy, wiadomości na czacie i wyniki losowań.</li>
+        <li>Twoje głosy, wiadomości na czacie i wyniki losowań;</li>
+        <li>
+          serwery Discorda, do których dodasz bota: ich identyfikatory, nazwy i wybrane kanały.
+          Danych Twojego konta na Discordzie nie zapisujemy.
+        </li>
       </ul>
       <h2>Kto to widzi</h2>
       <p>
@@ -27,11 +31,17 @@ import { Component } from '@angular/core';
         dołączyć. Gdy odrzucisz zaproszenie, dowie się o tym właściciel ankiety, a pozostali zobaczą
         tylko frekwencję.
       </p>
+      <p>
+        Właściciel może wysłać wynik na kanał Discorda, który sam wybierze: pytanie, opcje z
+        udziałami, frekwencję i własny dopisek. VeniceVote nie dołącza do tego nazw głosujących ani
+        ich głosów. Wysłana wiadomość podlega zasadom Discorda i zostaje tam także po usunięciu
+        konta w VeniceVote.
+      </p>
       <h2>Jak długo</h2>
       <p>
-        Do usunięcia konta w SekankoAuth. Usuwamy wtedy Twoje ankiety, szablony i wiadomości, a w
-        zakończonych ankietach innych osób zostaje anonimowy „Dawny gracz”. Kopie zapasowe znikają
-        po 14 dniach.
+        Do usunięcia konta w SekankoAuth. Usuwamy wtedy Twoje ankiety, szablony, wiadomości i
+        podłączone serwery Discorda, a w zakończonych ankietach innych osób zostaje anonimowy „Dawny
+        gracz”. Kopie zapasowe znikają po 14 dniach.
       </p>
       <h2>Ciasteczka</h2>
       <p>
