@@ -21,6 +21,7 @@ import { describeTurnout, draftOf, formatShare, inputOf, mustVote } from '../../
 import { SaveTemplate } from '../../shared/save-template';
 import { endOf, previewSlices } from '../wheel/geometry';
 import { paintOf, Wheel } from '../wheel/wheel';
+import { Announce } from './announce';
 import { Chat } from './chat';
 import { RoomConnection } from './connection';
 import { ResultDialog } from './result-dialog';
@@ -31,7 +32,7 @@ type OwnerAction = 'spin' | 'close' | 'cancel';
 
 @Component({
   selector: 'app-room',
-  imports: [RouterLink, Avatar, Chat, FocusOnShow, ResultDialog, SaveTemplate, Wheel],
+  imports: [RouterLink, Announce, Avatar, Chat, FocusOnShow, ResultDialog, SaveTemplate, Wheel],
   templateUrl: './room.html',
 })
 export class RoomView implements OnInit {

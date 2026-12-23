@@ -214,6 +214,8 @@
       <app-user-picker class="mt-4 block" [excluded]="peopleIds()" (picked)="addPerson($event)" />
     </section>
 
+    <app-discord-section class="block" [(target)]="discord" [values]="sample()" />
+
     @if (problem() || serverError(); as message) {
       <p role="alert" class="text-allarme font-semibold">{{ message }}</p>
     }

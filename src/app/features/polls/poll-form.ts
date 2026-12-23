@@ -8,6 +8,7 @@ import {
   OnInit,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -19,14 +20,16 @@ import {
   Validators,
 } from '@angular/forms';
 import { map, startWith } from 'rxjs';
-import type { OptionInput, PollInput, User, VoteRule } from '../../api/models';
+import type { DiscordTarget, OptionInput, PollInput, User, VoteRule } from '../../api/models';
 import { focusLater } from '../../core/focus';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
-import { describeRule, inputOf, PollDraft } from '../../shared/poll';
+import { MessageValues } from '../../shared/discord';
+import { describeRule, formatShare, inputOf, PollDraft } from '../../shared/poll';
 import { RuleEditor } from '../../shared/rule-editor';
 import { SaveTemplate } from '../../shared/save-template';
 import { UserPicker } from '../../shared/user-picker';
+import { DiscordSection } from './discord-section';
 
 type SpecialForm = FormGroup<{ label: FormControl<string>; percent: FormControl<number | null> }>;
 
@@ -35,7 +38,7 @@ const MAX_SPECIAL = 10;
 
 @Component({
   selector: 'app-poll-form',
-  imports: [ReactiveFormsModule, Avatar, RuleEditor, SaveTemplate, UserPicker],
+  imports: [ReactiveFormsModule, Avatar, DiscordSection, RuleEditor, SaveTemplate, UserPicker],
   templateUrl: './poll-form.html',
 })
 export class PollForm implements OnInit {
@@ -71,6 +74,24 @@ export class PollForm implements OnInit {
     () => this.initial()?.participants ?? (this.me() ? [{ user: this.me()! }] : []),
   );
   protected readonly isPublic = linkedSignal(() => !!this.initial()?.public);
+  protected readonly discord = linkedSignal<DiscordTarget | undefined>(
+    () => this.initial()?.discord,
+  );
+  private readonly discordSection = viewChild.required(DiscordSection);
+  /** Zmyślony wynik do podglądu wiadomości: wygrywa pierwsza opcja, głosują trzy osoby z czterech. */
+  protected readonly sample = computed<MessageValues>(() => {
+    const { title, basic } = this.value();
+    const labels = basic.filter((label) => label.trim());
+    const [first = 'Pierwsza opcja', second = 'Druga opcja'] = labels;
+    return {
+      pytanie: (!this.template() && title.trim()) || 'Pytanie z ankiety',
+      wynik: first,
+      udział: formatShare(2 / 3),
+      frekwencja: '75% (3 z 4 uprawnionych)',
+      koło: `${first} ${formatShare(2 / 3)}, ${second} ${formatShare(1 / 3)}`,
+      link: `${location.origin}/polls/…`,
+    };
+  });
   protected readonly editingRuleOf = signal<string | null>(null);
   protected readonly problem = signal('');
   protected readonly describeRule = describeRule;
@@ -188,7 +209,7 @@ export class PollForm implements OnInit {
       this.extrasOpen.set(true);
     } else if (this.people().some((p) => p.voteRule && empty(p.voteRule))) {
       problem = 'Jedna z osób nie może oddać żadnego głosu. Popraw jej zasadę.';
-    }
+    } else if (!this.discordSection().valid()) problem = 'Wybierz kanał na Discordzie.';
     this.problem.set(problem);
     if (problem) return null;
     return inputOf({
@@ -196,6 +217,7 @@ export class PollForm implements OnInit {
       options,
       voteRule: fit(this.rule()),
       public: this.isPublic(),
+      discord: this.discord(),
       participants: this.people().map((p) => ({
         user: p.user,
         voteRule: p.voteRule && fit(p.voteRule),

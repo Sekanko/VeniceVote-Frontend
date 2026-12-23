@@ -20,4 +20,5 @@ export const optionsOf = (t: Template): string =>
 export const rulesOf = (t: Template): string =>
   `Głosy: ${describeRule(t.config.voteRule)}. ` +
   `${plural(t.participants.length, 'osoba', 'osoby', 'osób')}. ` +
-  (t.config.public ? 'Publiczne.' : 'Prywatne.');
+  (t.config.public ? 'Publiczne.' : 'Prywatne.') +
+  (t.config.discord ? ' Wynik na Discordzie.' : '');

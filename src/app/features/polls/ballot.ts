@@ -73,6 +73,12 @@ import { allowedCounts, basicOptions, participantOf, plural } from '../../shared
         </p>
       }
 
+      @if (poll().resultOnDiscord) {
+        <p class="text-seppia mt-4">
+          Wynik może trafić na Discorda. Kto na co głosował, zostaje w VeniceVote.
+        </p>
+      }
+
       <div class="mt-5 flex min-h-6 flex-wrap items-center gap-1" aria-hidden="true">
         @for (ball of left(); track ball) {
           <span class="ballotta"></span>

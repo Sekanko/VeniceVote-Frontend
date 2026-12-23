@@ -14,6 +14,12 @@ export function draftOf(poll: Poll): PollDraft {
     participants: poll.participants
       .filter((p) => !p.user.deleted) // bez konta nie da się ponownie przypisać
       .map(({ user, voteRule }) => ({ user, voteRule })),
+    discord: poll.discord && {
+      guildId: poll.discord.guildId,
+      channelId: poll.discord.channelId,
+      auto: poll.discord.auto,
+      message: poll.discord.message,
+    },
   };
 }
 

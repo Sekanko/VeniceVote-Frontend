@@ -117,6 +117,9 @@
           </li>
         }
       </ul>
+      @if (p.resultOnDiscord && !isOwner() && phase() === 'gathering') {
+        <p class="text-seppia mt-3">Właściciel ankiety może ogłosić wynik na Discordzie.</p>
+      }
       @if (p.declined?.length) {
         <p class="text-seppia mt-3">
           Zaproszenie odrzucili:
@@ -196,11 +199,27 @@
               Anuluj ankietę
             </button>
           }
+          @if (p.discord; as target) {
+            <p class="text-seppia wrap-anywhere">
+              {{
+                target.auto
+                  ? 'Gdy koło stanie, bot wyśle wynik na #'
+                  : 'Po losowaniu wyślesz stąd wynik na #'
+              }}{{ target.channelName }} ({{ target.guildName }}).
+            </p>
+          }
         } @else if (phase() === 'done' || phase() === 'cancelled') {
           <a class="btn w-full" routerLink="/polls/new" [queryParams]="{ from: p.id }"
             >Powtórz jako nową ankietę</a
           >
           <app-save-template class="block" [source]="asInput" />
+          @if (phase() === 'done') {
+            <app-announce
+              [poll]="p"
+              [turnout]="turnout()"
+              (sent)="connection()?.poll?.set($event)"
+            />
+          }
         }
         @if (error()) {
           <p role="alert" class="text-allarme font-semibold">{{ error() }}</p>
