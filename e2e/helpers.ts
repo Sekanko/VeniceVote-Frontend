@@ -38,6 +38,9 @@ export async function login(browser: Browser, name: string, options: Options = {
   page.on('console', (message) => {
     if (message.text().includes('Content Security Policy')) throw new Error(message.text());
   });
+  page.on('pageerror', (error) => {
+    throw error;
+  });
   await page.goto('/');
   await page.getByRole('link', { name: 'Zaloguj przez Sekanko' }).click();
   await page.getByRole('link', { name }).click();

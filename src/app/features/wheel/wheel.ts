@@ -93,10 +93,10 @@ export class Wheel {
       canvas.width = canvas.height = pixels;
       this.face = paintFace(slices, pixels);
       const tick = () => {
+        if (!spin) return this.draw(canvas, 0);
         const time = now();
-        const running = !!spin && time < endOf(spin);
-        const still = this.reducedMotion && running;
-        this.draw(canvas, spin && !still ? angleAt(spin, time) : 0);
+        const running = time < endOf(spin);
+        this.draw(canvas, running && this.reducedMotion ? 0 : angleAt(spin, time));
         if (running) this.frame = requestAnimationFrame(tick);
       };
       tick();

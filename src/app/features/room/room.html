@@ -20,10 +20,13 @@
 
 <div class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
   <section class="bg-laguna-dark text-carta p-4 sm:p-6" aria-label="Koło fortuny">
-    <app-wheel [slices]="slices()" [spin]="p.spin" [now]="now" />
+    <app-wheel [slices]="slices()" [spin]="spin()" [now]="now" />
 
     <div class="mt-5 text-center" aria-live="polite">
       @switch (phase()) {
+        @case ('syncing') {
+          <p class="text-xl">Wchodzimy do pokoju…</p>
+        }
         @case ('gathering') {
           <p class="text-xl">{{ waitingFor() }}</p>
         }
@@ -162,7 +165,7 @@
               Anuluj ankietę
             </button>
           }
-        } @else {
+        } @else if (phase() === 'done' || phase() === 'cancelled') {
           <a class="btn w-full" routerLink="/polls/new" [queryParams]="{ from: p.id }"
             >Powtórz jako nową ankietę</a
           >

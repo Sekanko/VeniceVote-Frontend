@@ -22,7 +22,7 @@ import { Chat } from './chat';
 import { RoomConnection } from './connection';
 import { ResultDialog } from './result-dialog';
 
-type Phase = 'gathering' | 'countdown' | 'spinning' | 'done' | 'cancelled';
+type Phase = 'syncing' | 'gathering' | 'countdown' | 'spinning' | 'done' | 'cancelled';
 
 @Component({
   selector: 'app-room',
@@ -41,17 +41,22 @@ export class RoomView implements OnInit {
 
   /** Zmienia się tylko na granicach faz, a nie co klatkę. */
   private readonly time = signal(0);
-  protected readonly now = () => this.connection()?.clock.now() ?? Date.now();
+  protected readonly now = (): number => this.connection()!.clock.now();
+  /** Obrót koła pokazujemy dopiero, gdy znamy czas serwera. */
+  protected readonly spin = computed(() =>
+    this.connection()?.clock.synced() ? this.poll().spin : undefined,
+  );
   protected readonly phase = computed<Phase>(() => {
-    const { status, spin } = this.poll();
-    if (status === 'cancelled') return 'cancelled';
-    if (!spin) return 'gathering';
+    if (this.poll().status === 'cancelled') return 'cancelled';
+    if (!this.poll().spin) return 'gathering';
+    const spin = this.spin();
+    if (!spin) return 'syncing';
     const now = Math.max(this.time(), this.now());
     return now < spin.startAt ? 'countdown' : now < endOf(spin) ? 'spinning' : 'done';
   });
   protected readonly secondsLeft = computed(() => {
     this.time();
-    return Math.max(1, Math.ceil((this.poll().spin!.startAt - this.now()) / 1000));
+    return Math.max(1, Math.ceil((this.spin()!.startAt - this.now()) / 1000));
   });
 
   protected readonly slices = computed(
@@ -121,7 +126,7 @@ export class RoomView implements OnInit {
   constructor() {
     // Budzik na najbliższą granicę fazy; w odliczaniu co sekundę.
     effect((onCleanup) => {
-      const spin = this.poll().spin;
+      const spin = this.spin();
       const phase = this.phase();
       this.time();
       if (!spin || (phase !== 'countdown' && phase !== 'spinning')) return;

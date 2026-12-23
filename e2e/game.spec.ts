@@ -5,8 +5,12 @@ const shots = process.env['SHOTS'];
 
 test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ browser }) => {
   const anna = await login(browser, ANNA);
-  const bartek = await login(browser, BARTEK, { width: 360, height: 740 });
-  const celina = await login(browser, CELINA, { clockSkew: 5 * 60_000 });
+  const bartek = await login(browser, BARTEK, {
+    width: 360,
+    height: 740,
+    clockSkew: 5 * 60_000,
+  });
+  const celina = await login(browser, CELINA, { clockSkew: -5 * 60_000 });
   const shot = async (page: typeof anna, name: string) => {
     if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
   };
@@ -77,7 +81,9 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   await shot(bartek, 'pokoj-360');
   await celina.getByRole('button', { name: 'Gotowość' }).click();
   await expect(celina.getByText('Koło się kręci…')).toBeVisible();
-  await bartek.reload(); // odświeżenie w trakcie obrotu nie gubi wyniku
+  await bartek.reload(); // odświeżenie w trakcie obrotu nie gubi wyniku ani go nie zdradza
+  await expect(bartek.getByText('Koło się kręci…')).toBeVisible();
+  await expect(bartek.getByTestId('result')).toBeHidden();
 
   const winners = await Promise.all(
     [anna, bartek, celina].map(async (page) => {
@@ -90,7 +96,7 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   await anna.waitForTimeout(400);
   if (shots) await anna.screenshot({ path: `${shots}/wynik.png` });
 
-  // Start i wynik u wszystkich w odstępie poniżej 100 ms, mimo zegara spieszącego się o 5 minut
+  // Start i wynik u wszystkich w odstępie poniżej 100 ms, mimo zegarów przestawionych o 5 minut
   const seen = await Promise.all([anna, bartek, celina].map((p) => p.evaluate(() => window.seen)));
   const spread = (times: number[]) => Math.max(...times) - Math.min(...times);
   const starts = spread([seen[0].spin!, seen[2].spin!]);

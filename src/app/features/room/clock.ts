@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+
 interface Sample {
   roundTrip: number;
   offset: number;
@@ -9,6 +11,8 @@ interface Sample {
  */
 export class ServerClock {
   private samples: Sample[] = [];
+  /** Do pierwszej odpowiedzi serwera nie wiemy, która jest godzina, a zegarowi urządzenia nie ufamy. */
+  readonly synced = signal(false);
 
   constructor(private readonly local: () => number = () => performance.now()) {}
 
@@ -22,10 +26,11 @@ export class ServerClock {
       offset: serverTime - (sentAt + receivedAt) / 2,
     });
     this.samples = this.samples.slice(-5);
+    this.synced.set(true);
   }
 
   readonly now = (): number => {
-    if (!this.samples.length) return Date.now();
+    if (!this.samples.length) throw new Error('Zegar nie jest jeszcze zsynchronizowany');
     const best = this.samples.reduce((a, b) => (b.roundTrip < a.roundTrip ? b : a));
     return this.local() + best.offset;
   };
