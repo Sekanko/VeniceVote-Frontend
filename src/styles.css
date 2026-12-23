@@ -10,22 +10,53 @@
 
 /* Barwy Serenissimy. Złoto jest ozdobą: na jasnym tle nie nadaje się na drobny tekst. */
 @theme {
-  --color-porpora: #8b1e2d;
-  --color-porpora-dark: #5a1220;
+  /* Stałe: wypełnienia i tekst na ciemnym tle. */
+  --color-lacca: #8b1e2d;
+  --color-lacca-dark: #5a1220;
+  --color-avorio: #fbf6ea;
   --color-oro: #c9a227;
   --color-oro-light: #e3c25a;
+  /* Zmienne: nocą mają inne wartości, niżej. */
+  --color-porpora: #8b1e2d; /* akcent: linki, obramowania, wyróżniony tekst */
+  --color-allarme: #8b1e2d; /* błędy */
   --color-laguna: #1f4e4a;
-  --color-pergamena: #f3e9d2;
-  --color-carta: #fbf6ea;
+  --color-verdone: #1f4e4a; /* wypełnienie zaznaczonych */
+  --color-portico: #5a1220; /* nagłówek */
+  --color-pergamena: #f3e9d2; /* tło strony */
+  --color-carta: #fbf6ea; /* kartki */
+  --color-campo: #ffffff; /* pola formularzy */
   --color-inchiostro: #1e1a17;
   --color-seppia: #6a5846;
   --font-display: 'Cinzel', serif;
   --font-body: 'EB Garamond', serif;
 }
 
+/* Wenecja nocą: granat laguny, złoto latarni zamiast purpury i gwiazdy w tle. */
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --color-porpora: #e3c25a;
+  --color-allarme: #f2a1a6;
+  --color-laguna: #86cfc2;
+  --color-verdone: #2a6760;
+  --color-portico: #080e1c;
+  --color-pergamena: #0c1527;
+  --color-carta: #15213a;
+  --color-campo: #0e182c;
+  --color-inchiostro: #ece4d2;
+  --color-seppia: #aab7ce;
+  --tile: url('/stars.svg');
+  --arcade: url('/arcade-night.svg');
+  --shade: rgb(0 0 0 / 0.35);
+}
+
 @layer base {
+  :root {
+    --tile: url('/lozenge.svg');
+    --arcade: url('/arcade.svg');
+    --shade: rgb(90 18 32 / 0.08);
+  }
   html {
-    background: var(--color-pergamena) url('/lozenge.svg');
+    background: var(--color-pergamena) var(--tile);
     color: var(--color-inchiostro);
     font-family: var(--font-body);
     font-size: 112.5%;
@@ -61,6 +92,7 @@
   }
   dialog {
     margin: auto;
+    color: inherit;
   }
 }
 
@@ -73,7 +105,7 @@
     box-shadow:
       inset 0 0 0 4px var(--color-carta),
       inset 0 0 0 5px color-mix(in srgb, var(--color-oro) 45%, transparent),
-      0 2px 10px rgb(90 18 32 / 0.08);
+      0 2px 10px var(--shade);
     padding: 1.25rem;
   }
   .btn {
@@ -95,11 +127,11 @@
     opacity: 0.55;
   }
   .btn-primary {
-    background: var(--color-porpora);
-    color: var(--color-carta);
+    background: var(--color-lacca);
+    color: var(--color-avorio);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-porpora-dark);
+    background: var(--color-lacca-dark);
   }
   .btn-quiet {
     border-color: transparent;
@@ -111,7 +143,7 @@
     width: 100%;
     min-height: 2.75rem;
     padding: 0.4rem 0.75rem;
-    background: white;
+    background: var(--color-campo);
     border: 1px solid var(--color-seppia);
   }
   .chip {
@@ -122,13 +154,16 @@
     min-height: 2.75rem;
     padding: 0 0.9rem;
     border: 1px solid var(--color-seppia);
-    background: white;
+    background: var(--color-campo);
   }
   .chip:has(:checked),
   .chip[aria-pressed='true'] {
-    background: var(--color-laguna);
-    border-color: var(--color-laguna);
+    background: var(--color-verdone);
+    border-color: var(--color-verdone);
     color: white;
+  }
+  .arcade {
+    background: var(--arcade) repeat-x;
   }
   /* Ciemne tła, na których porpora byłaby niewidoczna. */
   .dark-surface {
@@ -147,7 +182,7 @@
       inset 0 0 0 2px var(--color-oro),
       inset 0 0 0 3px rgb(90 18 32 / 0.35),
       0 1px 3px rgb(0 0 0 / 0.35);
-    color: var(--color-porpora-dark);
+    color: var(--color-lacca-dark);
   }
   /* Ballotta: kulka, którą głosowano w Wenecji i od której pochodzi angielskie „ballot”. */
   .ballotta {
@@ -172,7 +207,7 @@
 @layer components {
   /* Gotowość: ballotta wpada w otwór, a przycisk przybiera barwę zaznaczonych opcji. */
   .ready {
-    --fill: var(--color-porpora);
+    --fill: var(--color-lacca);
     min-height: 3.75rem;
     padding: 0.6rem 1.5rem;
     background: var(--fill);
@@ -180,16 +215,16 @@
     box-shadow:
       inset 0 0 0 4px var(--fill),
       inset 0 0 0 5px var(--color-oro);
-    color: var(--color-carta);
+    color: var(--color-avorio);
   }
   .ready:hover:not(:disabled) {
-    --fill: var(--color-porpora-dark);
+    --fill: var(--color-lacca-dark);
   }
   .ready[aria-pressed='true'] {
-    --fill: var(--color-laguna);
+    --fill: var(--color-verdone);
   }
   .ready[aria-pressed='true']:hover:not(:disabled) {
-    --fill: color-mix(in srgb, var(--color-laguna) 85%, black);
+    --fill: color-mix(in srgb, var(--color-verdone) 85%, black);
   }
   .ready:disabled {
     opacity: 0.55;

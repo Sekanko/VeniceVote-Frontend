@@ -14,7 +14,7 @@ import { optionsOf, rulesOf } from './template';
       <a routerLink="/templates/new" class="btn">Nowy szablon</a>
     </div>
     @if (templates.error() || error(); as problem) {
-      <p role="alert" class="text-porpora mt-4">{{ messageOf(problem) }}</p>
+      <p role="alert" class="text-allarme mt-4">{{ messageOf(problem) }}</p>
     }
     @if (templates.hasValue()) {
       <ul class="mt-6 grid gap-4 md:grid-cols-2">

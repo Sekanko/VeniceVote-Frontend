@@ -24,7 +24,7 @@ import { PollCard } from '../../shared/poll-card';
         >
         <button
           type="button"
-          class="btn border-carta/70! text-carta! hover:bg-carta/15! bg-black/25"
+          class="btn border-avorio/70! text-avorio! hover:bg-avorio/15! bg-black/25"
           (click)="showPublic()"
         >
           Publiczne głosowania
@@ -84,7 +84,7 @@ import { PollCard } from '../../shared/poll-card';
           Publiczne głosowania
         </h2>
         @if (joinError()) {
-          <p role="alert" class="text-porpora mt-2 font-semibold">{{ joinError() }}</p>
+          <p role="alert" class="text-allarme mt-2 font-semibold">{{ joinError() }}</p>
         }
         @if (value.public.length) {
           <p class="text-seppia">Możesz dołączyć, dopóki właściciel nie zablokuje zapisów.</p>

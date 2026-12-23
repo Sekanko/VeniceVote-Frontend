@@ -10,10 +10,11 @@ import {
 import { NavigationFailure } from './core/navigation-failure';
 import { Session } from './core/session';
 import { ProfileMenu } from './shared/profile-menu';
+import { ThemeToggle } from './shared/theme-toggle';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ProfileMenu],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ProfileMenu, ThemeToggle],
   host: { class: 'flex min-h-dvh flex-col overflow-x-clip' },
   template: `
     <a
@@ -22,7 +23,7 @@ import { ProfileMenu } from './shared/profile-menu';
       class="btn btn-primary absolute -top-20 left-2 z-10 focus:top-2"
       >Przejdź do treści</a
     >
-    <header class="dark-surface bg-porpora-dark text-carta">
+    <header class="dark-surface bg-portico text-avorio">
       <div
         class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-6 px-4 pt-3 pb-1"
       >
@@ -36,23 +37,24 @@ import { ProfileMenu } from './shared/profile-menu';
               routerLinkActive="border-oro!"
               [routerLinkActiveOptions]="{ exact: true }"
               ariaCurrentWhenActive="page"
-              class="border-b-2 border-transparent py-2 hover:border-carta/50"
+              class="border-b-2 border-transparent py-2 hover:border-avorio/50"
               >Pulpit</a
             >
           </nav>
-          <app-profile-menu class="ml-auto" [user]="user" (logout)="logout()" />
+        }
+        <!-- Na telefonie zalogowana osoba przełącza tryb w menu profilu, bo nagłówek ma jeden wiersz. -->
+        <app-theme-toggle class="ml-auto" [class]="session.user() ? 'max-sm:hidden' : ''" />
+        @if (session.user(); as user) {
+          <app-profile-menu class="max-sm:ml-auto" [user]="user" (logout)="logout()" />
         }
       </div>
     </header>
-    <div
-      class="pointer-events-none relative z-1 h-14 bg-[url('/arcade.svg')] bg-repeat-x"
-      aria-hidden="true"
-    ></div>
+    <div class="pointer-events-none relative z-1 arcade h-14" aria-hidden="true"></div>
     @if (error()) {
-      <p role="alert" class="bg-porpora text-carta px-4 py-2 text-center">{{ error() }}</p>
+      <p role="alert" class="bg-lacca text-avorio px-4 py-2 text-center">{{ error() }}</p>
     }
     @if (failure.url(); as url) {
-      <div role="alert" class="dark-surface bg-porpora text-carta px-4 py-2 text-center">
+      <div role="alert" class="dark-surface bg-lacca text-avorio px-4 py-2 text-center">
         Nie udało się otworzyć strony. Sprawdź połączenie.
         <a class="ml-2 underline" [href]="url">Spróbuj ponownie</a>
       </div>

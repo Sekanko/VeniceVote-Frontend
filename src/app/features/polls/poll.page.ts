@@ -31,7 +31,7 @@ import { Ballot } from './ballot';
         <h1>Głosowanie publiczne</h1>
         <p class="mt-3">Dołącz, żeby zobaczyć pytanie, oddać głos i wejść do wspólnego pokoju.</p>
         @if (error()) {
-          <p role="alert" class="text-porpora mt-3 font-semibold">{{ error() }}</p>
+          <p role="alert" class="text-allarme mt-3 font-semibold">{{ error() }}</p>
         }
         <button type="button" class="btn btn-primary mt-5" [disabled]="busy()" (click)="join()">
           Dołącz do głosowania

@@ -11,11 +11,11 @@
 </div>
 
 @if (status() === 'lost') {
-  <p role="status" class="bg-porpora text-carta mt-3 px-4 py-2">
+  <p role="status" class="bg-lacca text-avorio mt-3 px-4 py-2">
     Połączenie przerwane. Łączymy ponownie…
   </p>
 } @else if (status() === 'ended') {
-  <p role="alert" class="bg-porpora text-carta mt-3 px-4 py-2">{{ connection()?.error() }}</p>
+  <p role="alert" class="bg-lacca text-avorio mt-3 px-4 py-2">{{ connection()?.error() }}</p>
 }
 
 <div class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -203,7 +203,7 @@
           <app-save-template class="block" [source]="asInput" />
         }
         @if (error()) {
-          <p role="alert" class="text-porpora font-semibold">{{ error() }}</p>
+          <p role="alert" class="text-allarme font-semibold">{{ error() }}</p>
         }
       </section>
     }

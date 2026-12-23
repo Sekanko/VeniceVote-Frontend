@@ -19,7 +19,7 @@ const ERRORS: Record<string, string> = {
         u wszystkich naraz.
       </p>
       @if (errorText(); as text) {
-        <p role="alert" class="bg-porpora mt-6 px-4 py-2 font-semibold">{{ text }}</p>
+        <p role="alert" class="bg-lacca mt-6 px-4 py-2 font-semibold">{{ text }}</p>
       }
       <a class="btn btn-primary border-oro! mt-7 px-8! text-xl" [href]="loginUrl()"
         >Zaloguj się przez SekankoAuth</a

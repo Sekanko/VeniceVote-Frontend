@@ -18,7 +18,7 @@ import type { PollInput } from '../api/models';
         <label class="mt-4 block font-semibold" for="template-name">Nazwa szablonu</label>
         <input #name id="template-name" class="field mt-1" maxlength="80" required />
         @if (error()) {
-          <p role="alert" class="text-porpora mt-2">{{ error() }}</p>
+          <p role="alert" class="text-allarme mt-2">{{ error() }}</p>
         }
         <div class="mt-5 flex justify-end gap-2">
           <button type="button" class="btn btn-quiet" (click)="dialog.close()">Wróć</button>

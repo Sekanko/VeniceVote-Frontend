@@ -39,7 +39,7 @@ import { allowedCounts, basicOptions, participantOf, plural } from '../../shared
           @for (option of options(); track option.id) {
             <li>
               <label
-                class="has-checked:border-porpora has-checked:bg-pergamena flex min-h-12 items-center gap-3 border border-black/25 bg-white px-3 py-2 has-focus-visible:outline-3"
+                class="has-checked:border-porpora has-checked:bg-pergamena flex min-h-12 items-center gap-3 border border-inchiostro/25 bg-campo px-3 py-2 has-focus-visible:outline-3"
               >
                 <input
                   class="sr-only"
@@ -83,7 +83,7 @@ import { allowedCounts, basicOptions, participantOf, plural } from '../../shared
         <p class="text-seppia">Każda z wybranych opcji dostanie 1/{{ count() }} Twojego udziału.</p>
       }
       @if (error()) {
-        <p role="alert" class="text-porpora mt-3 font-semibold">{{ error() }}</p>
+        <p role="alert" class="text-allarme mt-3 font-semibold">{{ error() }}</p>
       }
       <button class="btn btn-primary mt-5 w-full" [disabled]="busy() || !full()">Oddaj głos</button>
       <p class="text-seppia mt-2 text-center">Głosu nie można potem zmienić.</p>

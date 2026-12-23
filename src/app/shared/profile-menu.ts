@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import type { User } from '../api/models';
+import { Theme } from '../core/theme';
 import { Avatar } from './avatar';
 
 /** Awatar w nagłówku. Po kliknięciu pokazuje historię, szablony i wylogowanie. */
@@ -59,6 +60,13 @@ import { Avatar } from './avatar';
       </nav>
       <button
         type="button"
+        class="hover:bg-porpora/10 block w-full px-3 py-2.5 text-left sm:hidden"
+        (click)="theme.toggle()"
+      >
+        {{ theme.night() ? 'Tryb dzienny' : 'Tryb nocny' }}
+      </button>
+      <button
+        type="button"
         class="text-porpora hover:bg-porpora/10 block w-full px-3 py-2.5 text-left"
         (click)="open.set(false); logout.emit()"
       >
@@ -68,6 +76,7 @@ import { Avatar } from './avatar';
   `,
 })
 export class ProfileMenu {
+  protected readonly theme = inject(Theme);
   readonly user = input.required<User>();
   readonly logout = output<void>();
 

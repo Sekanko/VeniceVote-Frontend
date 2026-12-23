@@ -22,7 +22,7 @@ import { Avatar } from './avatar';
     />
     <p id="person-hint" class="text-seppia mt-1" role="status">{{ hint() }}</p>
     @if (visible().length) {
-      <ul class="mt-2 divide-y divide-black/10 border border-black/20 bg-white">
+      <ul class="mt-2 divide-y divide-inchiostro/10 border border-inchiostro/20 bg-campo">
         @for (user of visible(); track user.id) {
           <li>
             <button

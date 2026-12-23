@@ -43,7 +43,7 @@ const time = new Intl.DateTimeFormat('pl', { timeStyle: 'short' });
       }
     </ol>
     @if (error()) {
-      <p role="alert" class="text-porpora mt-2">{{ error() }}</p>
+      <p role="alert" class="text-allarme mt-2">{{ error() }}</p>
     }
     <form class="mt-3 flex gap-2" (submit)="send($event)">
       <input

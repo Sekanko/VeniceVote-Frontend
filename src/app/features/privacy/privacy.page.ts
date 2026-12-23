@@ -37,7 +37,7 @@ import { Component } from '@angular/core';
       <p>
         Używamy wyłącznie niezbędnych: jedno utrzymuje zalogowanie przez 30 dni, drugie zabezpiecza
         samo logowanie i znika po 10 minutach. Nie ma tu reklam ani analityki. Awatary przeglądarka
-        pobiera z serwerów Discorda.
+        pobiera z serwerów Discorda. Wybór trybu nocnego zostaje w Twojej przeglądarce.
       </p>
     </article>
   `,

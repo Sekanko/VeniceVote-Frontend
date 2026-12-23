@@ -28,7 +28,7 @@ import { FocusOnShow, focusLater } from '../core/focus';
       </button>
     }
     @if (error()) {
-      <p role="alert" class="text-porpora mt-2 font-semibold">{{ error() }}</p>
+      <p role="alert" class="text-allarme mt-2 font-semibold">{{ error() }}</p>
     }
   `,
 })
