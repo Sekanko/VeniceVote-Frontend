@@ -79,12 +79,14 @@ test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ b
   await celina.getByRole('button', { name: 'Oddaj głos' }).click();
 
   // Czat
+  await bartek.getByRole('button', { name: 'Rozmowa' }).click();
   await bartek.getByLabel('Wiadomość').fill('Byle nie dieta');
   await bartek.getByRole('button', { name: 'Wyślij' }).click();
   await expect(celina.getByText('Byle nie dieta')).toBeVisible();
 
   // Gotowość wszystkich uruchamia koło
   await anna.getByRole('button', { name: 'Gotowość' }).click();
+  await bartek.getByRole('button', { name: 'Koło', exact: true }).click();
   await bartek.getByRole('button', { name: 'Gotowość' }).click();
   await expect(anna.getByText(`Czekamy na gotowość: ${CELINA}.`)).toBeVisible();
   await anna.waitForTimeout(shots ? 400 : 0); // ballotta wpada do otworu

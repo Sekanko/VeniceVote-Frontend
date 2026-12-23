@@ -25,7 +25,7 @@ import { ThemeToggle } from './shared/theme-toggle';
     >
     <header class="dark-surface bg-portico text-avorio">
       <div
-        class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-6 px-4 pt-3 pb-1"
+        class="mx-auto flex max-w-(--page,72rem) flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-6 px-4 pt-3 pb-1"
       >
         <a routerLink="/" class="font-display flex items-center gap-2 text-xl">
           <img src="logo.svg" alt="" width="40" height="40" />VeniceVote
@@ -59,7 +59,11 @@ import { ThemeToggle } from './shared/theme-toggle';
         <a class="ml-2 underline" [href]="url">Spróbuj ponownie</a>
       </div>
     }
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl grow px-4 py-6 outline-none">
+    <main
+      id="main"
+      tabindex="-1"
+      class="mx-auto w-full max-w-(--page,72rem) grow px-4 py-6 outline-none"
+    >
       <router-outlet />
     </main>
     <footer class="text-seppia px-4 py-6 text-center">

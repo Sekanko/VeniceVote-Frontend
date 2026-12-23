@@ -1,13 +1,22 @@
 @let p = poll();
-<div class="flex flex-wrap items-start justify-between gap-3">
-  <div class="min-w-0">
-    <p class="text-seppia">{{ p.owner.name }} pyta{{ p.public ? ', głosowanie publiczne' : '' }}</p>
-    <h1 class="wrap-anywhere" appFocusOnShow>{{ p.title }}</h1>
-  </div>
-  <div class="text-right">
-    <button type="button" class="btn" (click)="copyLink()">Kopiuj link do ankiety</button>
-    <p role="status">{{ copied() }}</p>
-  </div>
+<div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4">
+  <p class="text-seppia leading-tight">
+    {{ p.owner.name }} pyta{{ p.public ? ', głosowanie publiczne' : '' }}
+  </p>
+  <button
+    type="button"
+    class="btn max-sm:min-h-9! max-sm:px-3! max-sm:py-0! sm:row-span-2"
+    (click)="copyLink()"
+  >
+    <span>Kopiuj link<span class="max-sm:sr-only">&ngsp;do ankiety</span></span>
+  </button>
+  <h1
+    class="text-2xl! wrap-anywhere max-sm:col-span-2 max-sm:text-lg! leading-tight!"
+    appFocusOnShow
+  >
+    {{ p.title }}
+  </h1>
+  <p role="status" class="text-laguna col-span-2 text-right empty:hidden">{{ copied() }}</p>
 </div>
 
 @if (status() === 'lost') {
@@ -18,225 +27,276 @@
   <p role="alert" class="bg-lacca text-avorio mt-3 px-4 py-2">{{ connection()?.error() }}</p>
 }
 
-<div class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-  <section class="sheet sm:p-7!" aria-label="Koło fortuny">
-    <app-wheel [slices]="slices()" [spin]="spin()" [now]="now" />
+<!--
+  Kafelki dzielą między siebie wysokość, która została na ekranie, a dłuższe listy przewijają się w środku.
+  Na szerokim ekranie widać wszystkie, na węższym jeden naraz, wybierany na dole.
+-->
+<div class="relative mt-2 room:mt-3 flex-[1_0_21rem]">
+  <div
+    class="absolute inset-0 grid grid-cols-1 grid-rows-1 gap-5 room:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
+  >
+    <section
+      class="sheet min-h-0 max-sm:p-4!"
+      [class.max-room:hidden]="tab() !== 'wheel'"
+      aria-label="Koło fortuny"
+    >
+      <div class="wheel-card">
+        <div class="wheel-layout">
+          <app-wheel class="wheel-space" [slices]="slices()" [spin]="spin()" [now]="now" />
 
-    <div class="mt-5 text-center" aria-live="polite">
-      @switch (phase()) {
-        @case ('syncing') {
-          <p class="text-xl">
-            {{
-              status() === 'lost'
-                ? 'Pokój jest teraz niedostępny.'
-                : status() === 'ended'
-                  ? 'Nie udało się wejść do pokoju.'
-                  : 'Wchodzimy do pokoju…'
-            }}
-          </p>
+          <!-- Stała wysokość, żeby koło nie zmieniało rozmiaru między fazami. -->
+          <div class="wheel-side">
+            <div class="wheel-status">
+              <div class="max-h-36 min-w-0 overflow-y-auto text-center" aria-live="polite">
+                @switch (phase()) {
+                  @case ('syncing') {
+                    <p class="text-xl">
+                      {{
+                        status() === 'lost'
+                          ? 'Pokój jest teraz niedostępny.'
+                          : status() === 'ended'
+                            ? 'Nie udało się wejść do pokoju.'
+                            : 'Wchodzimy do pokoju…'
+                      }}
+                    </p>
+                  }
+                  @case ('gathering') {
+                    <p class="text-lg leading-snug">{{ waitingFor() }}</p>
+                    @if (mine(); as player) {
+                      <p class="text-seppia leading-snug max-sm:sr-only">
+                        {{
+                          player.ready
+                            ? 'Kliknij ponownie, aby się wycofać.'
+                            : 'Kliknij, gdy możemy zaczynać.'
+                        }}
+                      </p>
+                    }
+                  }
+                  @case ('countdown') {
+                    <p class="text-xl italic">Ballottino sięga do urny</p>
+                    <p class="font-display text-porpora text-4xl">{{ secondsLeft() }}</p>
+                  }
+                  @case ('spinning') {
+                    <p class="text-xl italic">Koło się kręci…</p>
+                  }
+                  @case ('done') {
+                    <p class="text-xl">Wygrało</p>
+                    <p
+                      class="font-display text-porpora text-2xl leading-tight wrap-anywhere"
+                      data-testid="result"
+                    >
+                      {{ winner()?.label }}
+                    </p>
+                  }
+                  @case ('cancelled') {
+                    <p class="text-xl">Ta ankieta została anulowana.</p>
+                  }
+                }
+              </div>
+
+              @if (phase() === 'gathering' && mine(); as player) {
+                <button
+                  type="button"
+                  class="ready font-display flex shrink-0 items-center justify-center gap-3 text-lg"
+                  [attr.aria-pressed]="player.ready"
+                  [disabled]="status() !== 'open'"
+                  (click)="toggleReady()"
+                >
+                  <span class="ready-slot" aria-hidden="true"><span class="ballotta"></span></span>
+                  Gotowość
+                </button>
+              }
+            </div>
+
+            <ul class="wheel-legend scroll-cue" aria-label="Udziały w kole">
+              @for (slice of slices(); track slice.optionId; let i = $index) {
+                <li class="flex items-baseline gap-2">
+                  <span
+                    class="size-3.5 shrink-0 self-center border-seppia/60 border"
+                    [style.background]="paint(i, slices().length)[0]"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="min-w-0 wrap-anywhere"
+                    >{{ slice.label }}{{ slice.kind === 'special' ? ' (specjalna)' : '' }}</span
+                  >
+                  <span class="ml-auto tabular-nums">{{ share(slice.weight) }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="contents room:flex room:min-h-0 room:flex-col room:gap-5">
+      <section
+        class="sheet flex min-h-0 flex-col room:flex-[1_0_40%]"
+        [class.max-room:hidden]="tab() !== 'council'"
+        aria-labelledby="council"
+      >
+        <h2 id="council">Rada</h2>
+        @if (p.eligibleCount) {
+          <p class="text-seppia">Frekwencja: {{ turnout() }}</p>
         }
-        @case ('gathering') {
-          <p class="text-xl">{{ waitingFor() }}</p>
-        }
-        @case ('countdown') {
-          <p class="text-xl italic">Ballottino sięga do urny</p>
-          <p class="font-display text-porpora text-5xl">{{ secondsLeft() }}</p>
-        }
-        @case ('spinning') {
-          <p class="text-xl italic">Koło się kręci…</p>
-        }
-        @case ('done') {
-          <p class="text-xl">Wygrało</p>
-          <p class="font-display text-porpora text-3xl wrap-anywhere" data-testid="result">
-            {{ winner()?.label }}
-          </p>
-        }
-        @case ('cancelled') {
-          <p class="text-xl">Ta ankieta została anulowana.</p>
-        }
+        <div class="scroll-cue -mx-1.5 mt-2 min-h-0 grow overflow-y-auto px-1.5">
+          <ul class="space-y-2">
+            @for (member of council(); track member.user.id) {
+              <li class="flex gap-3" [class.items-center]="!member.choices">
+                <app-avatar [user]="member.user" [class.opacity-50]="!member.present" />
+                <span class="min-w-0 flex-1 wrap-anywhere">
+                  {{ member.user.name }}
+                  @if (member.choices) {
+                    <span class="text-seppia block">{{ member.choices }}</span>
+                  }
+                </span>
+                @if (phase() === 'gathering') {
+                  <span
+                    class="shrink-0 text-right"
+                    [class]="member.ready ? 'text-laguna font-semibold' : 'text-seppia'"
+                  >
+                    @if (!member.hasVoted) {
+                      {{ p.status === 'voting' ? 'Jeszcze głosuje' : 'Bez głosu' }}
+                    } @else if (!member.present) {
+                      Poza pokojem
+                    } @else {
+                      {{ member.ready ? 'Gotowość' : 'W pokoju' }}
+                    }
+                  </span>
+                } @else if (!member.hasVoted) {
+                  <span class="text-seppia shrink-0">Bez głosu</span>
+                }
+              </li>
+            }
+          </ul>
+          @if (p.resultOnDiscord && !isOwner() && phase() === 'gathering') {
+            <p class="text-seppia mt-3">Właściciel ankiety może ogłosić wynik na Discordzie.</p>
+          }
+          @if (p.declined?.length) {
+            <p class="text-seppia mt-3">
+              Zaproszenie odrzucili:
+              @for (user of p.declined; track user.id; let last = $last) {
+                {{ user.name }}{{ last ? '' : ', ' }}
+              }
+            </p>
+          }
+          @if (spectators().length) {
+            <p class="text-seppia mt-3">
+              Widzowie:
+              @for (user of spectators(); track user.id; let last = $last) {
+                {{ user.name }}{{ last ? '' : ', ' }}
+              }
+            </p>
+          }
+        </div>
+      </section>
+
+      @if (isOwner()) {
+        <section
+          class="sheet flex min-h-0 flex-col"
+          [class.max-room:hidden]="tab() !== 'owner'"
+          aria-labelledby="owner"
+        >
+          <h2 id="owner" tabindex="-1">Twoja ankieta</h2>
+          <div class="scroll-cue -mx-1.5 mt-1.5 -mb-1.5 min-h-0 space-y-2 overflow-y-auto p-1.5">
+            @if (phase() === 'gathering') {
+              @if (confirming(); as action) {
+                <p appFocusOnShow>{{ consequences() }}</p>
+                <button
+                  type="button"
+                  class="btn btn-primary w-full"
+                  [disabled]="busy()"
+                  (click)="run(action)"
+                >
+                  {{ labels[action] }}
+                </button>
+                <button type="button" class="btn btn-quiet w-full" (click)="keepPoll()">
+                  Wróć
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-primary w-full"
+                  [disabled]="voteCount() === 0"
+                  (click)="confirming.set('spin')"
+                >
+                  Zakręć kołem teraz
+                </button>
+                @if (voteCount() === 0) {
+                  <p class="text-seppia">Koło potrzebuje co najmniej jednego głosu.</p>
+                }
+                @if (p.public && p.status === 'voting') {
+                  <button
+                    type="button"
+                    class="btn w-full"
+                    [disabled]="busy()"
+                    (click)="toggleEntries()"
+                  >
+                    {{ p.entriesOpen ? 'Zablokuj dołączanie' : 'Odblokuj dołączanie' }}
+                  </button>
+                  <p class="text-seppia" [class.sr-only]="p.entriesOpen" role="status">
+                    {{
+                      p.entriesOpen
+                        ? 'Każdy zalogowany może jeszcze dołączyć.'
+                        : 'Zapisy zablokowane. Nikt nowy nie dołączy.'
+                    }}
+                  </p>
+                }
+                @if (p.status === 'voting' && voteCount() < p.participants.length) {
+                  <button
+                    type="button"
+                    class="btn w-full"
+                    [disabled]="voteCount() === 0"
+                    (click)="confirming.set('close')"
+                  >
+                    Zamknij głosowanie wcześniej
+                  </button>
+                }
+                <div class="flex flex-wrap gap-2">
+                  @if (voteCount() === 0) {
+                    <a class="btn grow" [routerLink]="['/polls', p.id, 'edit']">Edytuj ankietę</a>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-quiet grow"
+                    (click)="confirming.set('cancel')"
+                  >
+                    Anuluj ankietę
+                  </button>
+                </div>
+              }
+              @if (p.discord; as target) {
+                <p class="text-seppia wrap-anywhere">
+                  {{
+                    target.auto
+                      ? 'Gdy koło stanie, bot wyśle wynik na #'
+                      : 'Po losowaniu wyślesz stąd wynik na #'
+                  }}{{ target.channelName }} ({{ target.guildName }}).
+                </p>
+              }
+            } @else if (phase() === 'done' || phase() === 'cancelled') {
+              <a class="btn w-full" routerLink="/polls/new" [queryParams]="{ from: p.id }"
+                >Powtórz jako nową ankietę</a
+              >
+              <app-save-template class="block" [source]="asInput" />
+              @if (phase() === 'done') {
+                <app-announce
+                  [poll]="p"
+                  [turnout]="turnout()"
+                  (sent)="connection()?.poll?.set($event)"
+                />
+              }
+            }
+            @if (error()) {
+              <p role="alert" class="text-allarme font-semibold">{{ error() }}</p>
+            }
+          </div>
+        </section>
       }
     </div>
 
-    @if (phase() === 'gathering' && mine(); as player) {
-      <button
-        type="button"
-        class="ready font-display mx-auto mt-5 flex w-full max-w-72 items-center justify-center gap-3 text-lg"
-        [attr.aria-pressed]="player.ready"
-        [disabled]="status() !== 'open'"
-        (click)="toggleReady()"
-      >
-        <span class="ready-slot" aria-hidden="true"><span class="ballotta"></span></span>
-        Gotowość
-      </button>
-      <p class="text-seppia mt-2 text-center">
-        {{ player.ready ? 'Kliknij ponownie, aby się wycofać.' : 'Kliknij, gdy możemy zaczynać.' }}
-      </p>
-    }
-
-    <ul class="mt-6 grid gap-x-6 gap-y-1 sm:grid-cols-2" aria-label="Udziały w kole">
-      @for (slice of slices(); track slice.optionId; let i = $index) {
-        <li class="flex items-baseline gap-2">
-          <span
-            class="size-3.5 shrink-0 self-center border-seppia/60 border"
-            [style.background]="paint(i, slices().length)[0]"
-            aria-hidden="true"
-          ></span>
-          <span class="min-w-0 wrap-anywhere"
-            >{{ slice.label }}{{ slice.kind === 'special' ? ' (specjalna)' : '' }}</span
-          >
-          <span class="ml-auto tabular-nums">{{ share(slice.weight) }}</span>
-        </li>
-      }
-    </ul>
-  </section>
-
-  <div class="space-y-6">
-    <section class="sheet" aria-labelledby="council">
-      <h2 id="council">Rada</h2>
-      @if (p.eligibleCount) {
-        <p class="text-seppia">Frekwencja: {{ turnout() }}</p>
-      }
-      <ul class="mt-3 space-y-3">
-        @for (member of council(); track member.user.id) {
-          <li class="flex items-center gap-3">
-            <app-avatar [user]="member.user" [class.opacity-50]="!member.present" />
-            <span class="min-w-0 flex-1 wrap-anywhere">
-              {{ member.user.name }}
-              @if (member.choices) {
-                <span class="text-seppia block">{{ member.choices }}</span>
-              }
-            </span>
-            @if (phase() === 'gathering') {
-              <span
-                class="shrink-0 text-right"
-                [class]="member.ready ? 'text-laguna font-semibold' : 'text-seppia'"
-              >
-                @if (!member.hasVoted) {
-                  {{ p.status === 'voting' ? 'Jeszcze głosuje' : 'Bez głosu' }}
-                } @else if (!member.present) {
-                  Poza pokojem
-                } @else {
-                  {{ member.ready ? 'Gotowość' : 'W pokoju' }}
-                }
-              </span>
-            } @else if (!member.hasVoted) {
-              <span class="text-seppia shrink-0">Bez głosu</span>
-            }
-          </li>
-        }
-      </ul>
-      @if (p.resultOnDiscord && !isOwner() && phase() === 'gathering') {
-        <p class="text-seppia mt-3">Właściciel ankiety może ogłosić wynik na Discordzie.</p>
-      }
-      @if (p.declined?.length) {
-        <p class="text-seppia mt-3">
-          Zaproszenie odrzucili:
-          @for (user of p.declined; track user.id; let last = $last) {
-            {{ user.name }}{{ last ? '' : ', ' }}
-          }
-        </p>
-      }
-      @if (spectators().length) {
-        <p class="text-seppia mt-3">
-          Widzowie:
-          @for (user of spectators(); track user.id; let last = $last) {
-            {{ user.name }}{{ last ? '' : ', ' }}
-          }
-        </p>
-      }
-    </section>
-
-    @if (isOwner()) {
-      <section class="sheet space-y-3" aria-labelledby="owner">
-        <h2 id="owner" tabindex="-1">Twoja ankieta</h2>
-        @if (phase() === 'gathering') {
-          @if (confirming(); as action) {
-            <p appFocusOnShow>{{ consequences() }}</p>
-            <button
-              type="button"
-              class="btn btn-primary w-full"
-              [disabled]="busy()"
-              (click)="run(action)"
-            >
-              {{ labels[action] }}
-            </button>
-            <button type="button" class="btn btn-quiet w-full" (click)="keepPoll()">Wróć</button>
-          } @else {
-            <button
-              type="button"
-              class="btn btn-primary w-full"
-              [disabled]="voteCount() === 0"
-              (click)="confirming.set('spin')"
-            >
-              Zakręć kołem teraz
-            </button>
-            @if (voteCount() === 0) {
-              <p class="text-seppia">Koło potrzebuje co najmniej jednego głosu.</p>
-            }
-            @if (p.public && p.status === 'voting') {
-              <button
-                type="button"
-                class="btn w-full"
-                [disabled]="busy()"
-                (click)="toggleEntries()"
-              >
-                {{ p.entriesOpen ? 'Zablokuj dołączanie' : 'Odblokuj dołączanie' }}
-              </button>
-              <p class="text-seppia" role="status">
-                {{
-                  p.entriesOpen
-                    ? 'Każdy zalogowany może jeszcze dołączyć.'
-                    : 'Zapisy zablokowane. Nikt nowy nie dołączy.'
-                }}
-              </p>
-            }
-            @if (p.status === 'voting' && voteCount() < p.participants.length) {
-              <button
-                type="button"
-                class="btn w-full"
-                [disabled]="voteCount() === 0"
-                (click)="confirming.set('close')"
-              >
-                Zamknij głosowanie wcześniej
-              </button>
-            }
-            @if (voteCount() === 0) {
-              <a class="btn w-full" [routerLink]="['/polls', p.id, 'edit']">Edytuj ankietę</a>
-            }
-            <button type="button" class="btn btn-quiet w-full" (click)="confirming.set('cancel')">
-              Anuluj ankietę
-            </button>
-          }
-          @if (p.discord; as target) {
-            <p class="text-seppia wrap-anywhere">
-              {{
-                target.auto
-                  ? 'Gdy koło stanie, bot wyśle wynik na #'
-                  : 'Po losowaniu wyślesz stąd wynik na #'
-              }}{{ target.channelName }} ({{ target.guildName }}).
-            </p>
-          }
-        } @else if (phase() === 'done' || phase() === 'cancelled') {
-          <a class="btn w-full" routerLink="/polls/new" [queryParams]="{ from: p.id }"
-            >Powtórz jako nową ankietę</a
-          >
-          <app-save-template class="block" [source]="asInput" />
-          @if (phase() === 'done') {
-            <app-announce
-              [poll]="p"
-              [turnout]="turnout()"
-              (sent)="connection()?.poll?.set($event)"
-            />
-          }
-        }
-        @if (error()) {
-          <p role="alert" class="text-allarme font-semibold">{{ error() }}</p>
-        }
-      </section>
-    }
-
     <app-chat
-      [messages]="connection()?.messages() ?? []"
+      [class.max-room:hidden]="tab() !== 'chat'"
+      [messages]="messages()"
       [me]="me()?.id ?? ''"
       [enabled]="status() === 'open'"
       [error]="status() === 'ended' ? '' : (connection()?.error() ?? '')"
@@ -244,6 +304,24 @@
     />
   </div>
 </div>
+
+<nav class="mt-2 flex room:hidden" aria-label="Widok pokoju">
+  @for (item of tabs(); track item.id) {
+    <button
+      type="button"
+      class="room-tab"
+      [attr.aria-current]="tab() === item.id ? 'true' : null"
+      (click)="tab.set(item.id)"
+    >
+      {{ item.label }}
+      @if (item.id === 'chat' && unread(); as count) {
+        <span class="room-badge"
+          >{{ count > 99 ? '99+' : count }}<span class="sr-only">&ngsp;nowe</span></span
+        >
+      }
+    </button>
+  }
+</nav>
 
 @if (showResult() && winner(); as slice) {
   <app-result-dialog [winner]="slice" [turnout]="turnout()" (closed)="dismissed.set(true)" />

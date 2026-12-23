@@ -21,6 +21,8 @@ async function look(page: Page, name: string) {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate((theme) => (document.documentElement.dataset['theme'] = theme), mode);
     await page.waitForTimeout(1400); // zmierzch
+    const tab = page.getByRole('button', { name: 'Ankieta', exact: true });
+    if (await tab.isVisible()) await tab.click();
     expect(await faint(page), `${name}, ${mode}, ${width}`).toEqual([]);
     await expectNoSidewaysScroll(page);
     if (shots)
@@ -109,6 +111,8 @@ test('bot na serwerze, wynik wysłany sam i ponownie z pokoju', async ({ browser
   await creator.getByLabel('Kanał').selectOption('#ogólny');
   await creator.getByText('Gotowa', { exact: true }).click();
   await look(creator, 'discord-pokoj');
+  const spare = await creator.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  expect(spare, 'formularz przewija się w kafelku').toBeLessThanOrEqual(0);
   await send.click();
   await expect(creator.getByText('Wysłano na #ogólny (Rada Dziesięciu)')).toBeVisible();
   await expect(creator.getByRole('alert')).toHaveCount(0);

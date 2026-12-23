@@ -35,9 +35,10 @@ export function paintOf(index: number, count: number): [string, string] {
 
 @Component({
   selector: 'app-wheel',
-  host: { class: 'block' },
+  host: { class: 'grid place-items-center [container-type:size]' },
   template: `
-    <div class="relative mx-auto aspect-square w-full max-w-lg">
+    <!-- Największe koło, jakie mieści się w miejscu od rodzica -->
+    <div class="relative aspect-square w-[min(100cqw,100cqh)]">
       <canvas
         #canvas
         class="size-full rounded-full shadow-[0_6px_18px_rgb(90_18_32/0.35)]"

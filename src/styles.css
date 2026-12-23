@@ -31,6 +31,7 @@
   --color-campo: color-mix(in srgb, #ffffff, #0e182c var(--p)); /* pola formularzy */
   --color-inchiostro: color-mix(in srgb, #1e1a17, #ece4d2 var(--p));
   --color-seppia: color-mix(in srgb, #6a5846, #aab7ce var(--p));
+  --breakpoint-room: 72rem; /* od tej szerokości pokój pokazuje trzy kolumny, poniżej zakładki */
   --font-display: 'Cinzel', serif;
   --font-body: 'EB Garamond', serif;
 }
@@ -188,10 +189,10 @@
   }
   .arcade::before {
     background: var(--color-portico);
-    mask: url('/arcade.svg') repeat-x;
+    mask: url('/arcade.svg') 0 0 / var(--arch, auto) repeat-x;
   }
   .arcade::after {
-    background: url('/arcade-gold.svg') repeat-x;
+    background: url('/arcade-gold.svg') 0 0 / var(--arch, auto) repeat-x;
   }
   /* Ciemne tła, na których porpora byłaby niewidoczna. */
   .dark-surface {
@@ -280,5 +281,155 @@
   .ready[aria-pressed='true'] .ballotta {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Pokój z kołem wypełnia ekran: strona oddaje mu całą wysokość i więcej szerokości. */
+app-root:has(app-room) {
+  --page: 96rem;
+  main {
+    display: flex;
+    flex-direction: column;
+    padding-block: 0.25rem 0.75rem;
+  }
+  footer {
+    padding-block: 0 0.5rem;
+  }
+  @media (width < 72rem) {
+    footer {
+      display: none; /* na dole są zakładki pokoju */
+    }
+    main {
+      padding-bottom: 0.5rem;
+    }
+    .arcade {
+      --arch: auto 100%;
+      height: 2rem;
+    }
+  }
+}
+app-poll-page:has(app-room),
+app-room {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+@layer components {
+  /* Koło nad opisem, a w szerokiej karcie obok niego: tak, żeby koło było jak największe. */
+  .wheel-card {
+    height: 100%;
+    container-type: size;
+  }
+  .wheel-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+  }
+  .wheel-space {
+    flex: 1 1 0;
+    min-height: 0;
+    margin-top: 0.5rem; /* wskaźnik wystaje nad koło */
+  }
+  .wheel-side {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 0.75rem;
+  }
+  /* Stała wysokość, żeby koło nie zmieniało rozmiaru między fazami. */
+  .wheel-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 1.5rem;
+    min-height: 6.25rem;
+  }
+  .wheel-legend {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    max-height: 3.1rem;
+    overflow-y: auto;
+    > li {
+      flex: 1 1 auto;
+    }
+  }
+  @container (width >= 26rem) {
+    .wheel-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: 4.6rem;
+    }
+    .wheel-status {
+      flex-direction: row;
+      min-height: 6.5rem;
+    }
+  }
+  @container (aspect-ratio >= 1.15) {
+    .wheel-layout {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 1.25rem;
+    }
+    .wheel-side {
+      justify-content: center;
+      width: 12.5rem;
+    }
+    .wheel-status {
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 12rem;
+    }
+    .wheel-legend {
+      grid-template-columns: minmax(0, 1fr);
+      max-height: none;
+      min-height: 0;
+    }
+  }
+  /* Cień przy krawędzi mówi, że listę można przewinąć dalej. */
+  .scroll-cue {
+    position: relative; /* ukryte pola wyboru mają zostać w środku, a nie wydłużać stronę */
+    --cue: color-mix(in srgb, var(--color-seppia) 45%, transparent);
+    background:
+      linear-gradient(var(--color-carta) 40%, transparent) 0 0 / 100% 2rem no-repeat local,
+      linear-gradient(transparent, var(--color-carta) 60%) 0 100% / 100% 2rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, var(--cue), transparent) 0 0 / 100% 0.6rem no-repeat
+        scroll,
+      radial-gradient(farthest-side at 50% 100%, var(--cue), transparent) 0 100% / 100% 0.6rem
+        no-repeat scroll;
+  }
+  .room-tab {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    background: var(--color-carta);
+    border: 1px solid color-mix(in srgb, var(--color-oro) 60%, transparent);
+    font-weight: 600;
+  }
+  .room-tab + .room-tab {
+    border-left: 0;
+  }
+  .room-tab[aria-current] {
+    background: var(--color-verdone);
+    color: white;
+  }
+  .room-badge {
+    position: absolute;
+    top: -0.55rem;
+    right: 0.25rem;
+    min-width: 1.35rem;
+    padding: 0 0.3rem;
+    border-radius: 1rem;
+    background: var(--color-lacca);
+    color: var(--color-avorio);
+    font-size: 0.85rem;
+    line-height: 1.35rem;
+    text-align: center;
   }
 }

@@ -2,8 +2,10 @@ import {
   afterRenderEffect,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -18,12 +20,12 @@ const time = new Intl.DateTimeFormat('pl', { timeStyle: 'short' });
 @Component({
   selector: 'app-chat',
   imports: [Avatar],
-  host: { class: 'sheet flex h-112 flex-col' },
+  host: { class: 'sheet flex min-h-0 flex-col' },
   template: `
     <h2>Rozmowa</h2>
     <ol
       #list
-      class="mt-3 grow space-y-3 overflow-y-auto pr-1"
+      class="scroll-cue mt-3 min-h-0 grow space-y-3 overflow-y-auto pr-1"
       role="log"
       aria-label="Wiadomości"
       tabindex="0"
@@ -95,11 +97,19 @@ export class Chat {
         }
       });
     });
+    // Ukryta lista nie ma wysokości, więc po pokazaniu albo zmianie rozmiaru wracamy na koniec.
+    const observer = new ResizeObserver(() => this.scrollToEnd());
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
+    afterRenderEffect(() => observer.observe(this.list().nativeElement));
     afterRenderEffect(() => {
       this.messages();
-      const list = this.list().nativeElement;
-      if (this.follow) list.scrollTop = list.scrollHeight; // kto czyta starsze, zostaje przy nich
+      this.scrollToEnd();
     });
+  }
+
+  private scrollToEnd(): void {
+    const list = this.list().nativeElement;
+    if (this.follow) list.scrollTop = list.scrollHeight; // kto czyta starsze, zostaje przy nich
   }
 
   protected atBottom(): boolean {

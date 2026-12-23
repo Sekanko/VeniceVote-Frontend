@@ -28,6 +28,9 @@ import { ResultDialog } from './result-dialog';
 
 type Phase = 'syncing' | 'gathering' | 'countdown' | 'spinning' | 'done' | 'cancelled';
 
+/** Kafelek widoczny na telefonie i tablecie; na szerokim ekranie widać wszystkie. */
+type Tab = 'wheel' | 'council' | 'chat' | 'owner';
+
 type OwnerAction = 'spin' | 'close' | 'cancel';
 
 @Component({
@@ -126,6 +129,23 @@ export class RoomView implements OnInit {
     return 'Wszyscy gotowi.';
   });
 
+  protected readonly tab = signal<Tab>('wheel');
+  protected readonly tabs = computed(() => {
+    const tabs: { id: Tab; label: string }[] = [
+      { id: 'wheel', label: 'Koło' },
+      { id: 'council', label: 'Rada' },
+      { id: 'chat', label: 'Rozmowa' },
+    ];
+    return this.isOwner() ? [...tabs, { id: 'owner' as const, label: 'Ankieta' }] : tabs;
+  });
+  protected readonly messages = computed(() => this.connection()?.messages() ?? []);
+  private readonly readUntil = signal(0);
+  protected readonly unread = computed(() => {
+    const me = this.me()?.id;
+    return this.messages().filter((m) => m.createdAt > this.readUntil() && m.author.id !== me)
+      .length;
+  });
+
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly confirming = linkedSignal<string, OwnerAction | null>({
@@ -166,6 +186,12 @@ export class RoomView implements OnInit {
       const wait = phase === 'countdown' ? left % 1000 || 1000 : left;
       const timer = setTimeout(() => this.time.set(this.now()), Math.max(4, wait + 2));
       onCleanup(() => clearTimeout(timer));
+    });
+    effect(() => {
+      if (this.tab() === 'chat') this.readUntil.set(this.messages().at(-1)?.createdAt ?? 0);
+    });
+    effect(() => {
+      if (this.phase() === 'countdown' || this.phase() === 'spinning') this.tab.set('wheel');
     });
     effect(() => {
       const me = this.me();
