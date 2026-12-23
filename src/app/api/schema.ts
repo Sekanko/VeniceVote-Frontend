@@ -283,6 +283,8 @@ export interface components {
       id: string;
       name: string;
       avatarUrl?: string;
+      /** @description Konto usunięte; tej osoby nie da się już przypisać */
+      deleted?: boolean;
     };
     /**
      * @description Dozwolone liczby głosów. Głosujący wybiera jedną z nich i zaznacza dokładnie tyle opcji.
