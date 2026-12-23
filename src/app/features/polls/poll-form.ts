@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   Component,
   computed,
   inject,
@@ -21,6 +20,7 @@ import {
 } from '@angular/forms';
 import { map, startWith } from 'rxjs';
 import type { OptionInput, PollInput, User, VoteRule } from '../../api/models';
+import { focusLater } from '../../core/focus';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
 import { describeRule, inputOf, PollDraft } from '../../shared/poll';
@@ -130,9 +130,16 @@ export class PollForm implements OnInit {
   protected nextOption(event: Event, index: number): void {
     event.preventDefault();
     if (index === this.basic.length - 1 && this.canAddBasic()) this.addBasic();
-    afterNextRender(() => document.getElementById(`option-${index + 1}`)?.focus(), {
-      injector: this.injector,
-    });
+    focusLater(`option-${index + 1}`, this.injector);
+  }
+
+  protected removeOption(index: number): void {
+    this.basic.removeAt(index);
+    focusLater(`option-${Math.min(index, this.basic.length - 1)}`, this.injector);
+  }
+  protected removeSpecial(index: number): void {
+    this.special.removeAt(index);
+    focusLater('add-special', this.injector);
   }
 
   protected addPerson(user: User): void {
@@ -140,6 +147,7 @@ export class PollForm implements OnInit {
   }
   protected removePerson(user: User): void {
     this.people.update((people) => people.filter((p) => p.user.id !== user.id));
+    focusLater('person', this.injector);
   }
   protected setRuleOf(user: User, voteRule: VoteRule | undefined): void {
     this.people.update((people) =>

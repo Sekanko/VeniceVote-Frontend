@@ -45,7 +45,7 @@ export class SaveTemplate {
     if (!this.config) return;
     this.saved.set('');
     this.error.set('');
-    this.name().nativeElement.value = this.config.title;
+    this.name().nativeElement.value = this.config.title.slice(0, 80);
     this.dialog().nativeElement.showModal();
   }
 

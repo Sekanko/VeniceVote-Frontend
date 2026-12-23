@@ -1,16 +1,17 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Poll } from '../../api/models';
+import { FocusOnShow } from '../../core/focus';
 import { Session } from '../../core/session';
 import { allowedCounts, basicOptions, participantOf, plural } from '../../shared/poll';
 
 @Component({
   selector: 'app-ballot',
-  imports: [RouterLink],
+  imports: [RouterLink, FocusOnShow],
   template: `
     <form class="sheet mx-auto max-w-2xl px-6! py-8!" (submit)="submit($event)">
       <p class="text-seppia">{{ poll().owner.name }} pyta</p>
-      <h1 class="wrap-anywhere">{{ poll().title }}</h1>
+      <h1 class="wrap-anywhere" appFocusOnShow>{{ poll().title }}</h1>
 
       @if (counts().length > 1) {
         <fieldset class="mt-6">

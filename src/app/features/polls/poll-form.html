@@ -32,7 +32,7 @@
                 type="button"
                 class="btn btn-quiet"
                 [attr.aria-label]="'Usuń opcję ' + (i + 1)"
-                (click)="basic.removeAt(i)"
+                (click)="removeOption(i)"
               >
                 Usuń
               </button>
@@ -92,14 +92,20 @@
               type="button"
               class="btn btn-quiet"
               [attr.aria-label]="'Usuń opcję specjalną ' + (i + 1)"
-              (click)="special.removeAt(i)"
+              (click)="removeSpecial(i)"
             >
               Usuń
             </button>
           </li>
         }
       </ul>
-      <button type="button" class="btn mt-3" [disabled]="!canAddSpecial()" (click)="addSpecial()">
+      <button
+        type="button"
+        class="btn mt-3"
+        id="add-special"
+        [disabled]="!canAddSpecial()"
+        (click)="addSpecial()"
+      >
         Dodaj opcję specjalną
       </button>
       @if (special.length) {

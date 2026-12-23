@@ -1,15 +1,16 @@
-import { Component, inject, resource, signal } from '@angular/core';
+import { Component, inject, Injector, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import type { Template } from '../../api/models';
+import { FocusOnShow, focusLater } from '../../core/focus';
 import { describeRule, plural } from '../../shared/poll';
 
 @Component({
   selector: 'app-templates-page',
-  imports: [RouterLink],
+  imports: [RouterLink, FocusOnShow],
   template: `
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1>Szablony</h1>
+      <h1 id="templates" tabindex="-1">Szablony</h1>
       <a routerLink="/templates/new" class="btn">Nowy szablon</a>
     </div>
     @if (templates.error() || error(); as problem) {
@@ -39,10 +40,10 @@ import { describeRule, plural } from '../../shared/poll';
                 >Edytuj</a
               >
               @if (deleting() === t.id) {
-                <button type="button" class="btn" (click)="remove(t)">Usuń na stałe</button>
-                <button type="button" class="btn btn-quiet" (click)="deleting.set(null)">
-                  Zostaw
+                <button type="button" class="btn" appFocusOnShow (click)="remove(t)">
+                  Usuń na stałe
                 </button>
+                <button type="button" class="btn btn-quiet" (click)="keep()">Zostaw</button>
               } @else {
                 <button
                   type="button"
@@ -69,6 +70,7 @@ import { describeRule, plural } from '../../shared/poll';
 })
 export class TemplatesPage {
   private readonly api = inject(Api);
+  private readonly injector = inject(Injector);
   protected readonly templates = resource({ loader: () => this.api.templates() });
   protected readonly deleting = signal<string | null>(null);
   protected readonly error = signal<unknown>(null);
@@ -79,6 +81,11 @@ export class TemplatesPage {
   protected optionsOf = (t: Template) =>
     t.config.options.map((o) => (o.percent ? `${o.label} (${o.percent}%)` : o.label)).join(', ');
 
+  protected keep(): void {
+    this.deleting.set(null);
+    focusLater('templates', this.injector);
+  }
+
   protected async remove(template: Template): Promise<void> {
     this.error.set(null);
     try {
@@ -87,6 +94,6 @@ export class TemplatesPage {
     } catch (error) {
       this.error.set(error);
     }
-    this.deleting.set(null);
+    this.keep();
   }
 }

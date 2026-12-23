@@ -55,7 +55,10 @@ export class UserPicker {
   );
   protected readonly hint = computed(() => {
     if (this.error()) return this.error();
-    if (this.found() && !this.visible().length)
+    const count = this.visible().length;
+    if (count) return `Znaleziono: ${count}.`;
+    if (this.found()?.length) return 'Ta osoba jest już na liście.';
+    if (this.found())
       return 'Nie ma takiej osoby. Znajdziesz tylko tych, którzy choć raz zalogowali się do VeniceVote.';
     return 'Szukamy wśród osób, które choć raz zalogowały się do VeniceVote.';
   });
