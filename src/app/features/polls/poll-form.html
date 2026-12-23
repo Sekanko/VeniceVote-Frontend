@@ -1,4 +1,24 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="grid gap-6 lg:grid-cols-2" novalidate>
+  <!-- Pasek zostaje na górze przy przewijaniu, bo formularz bywa długi. Na telefonie zostają same przyciski. -->
+  <div
+    class="bg-pergamena/90 sticky -top-12 z-10 -mx-4 -my-3 px-4 py-3 backdrop-blur-sm sm:top-0 lg:col-span-full"
+  >
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <h1 class="self-center max-sm:h-9 max-sm:w-full">{{ heading() }}</h1>
+      <div class="flex gap-3 max-sm:w-full">
+        @if (!template()) {
+          <app-save-template class="max-sm:flex-1" [source]="collect" />
+        }
+        <button class="btn btn-primary max-sm:flex-1" [disabled]="busy()">
+          {{ submitLabel() }}
+        </button>
+      </div>
+    </div>
+    @if (problem() || serverError(); as message) {
+      <p role="alert" class="text-allarme mt-2 font-semibold sm:text-right">{{ message }}</p>
+    }
+  </div>
+
   <div class="space-y-6">
     <section class="sheet">
       <label class="font-display text-lg" for="title">{{
@@ -215,15 +235,5 @@
     </section>
 
     <app-discord-section class="block" [(target)]="discord" [values]="sample()" />
-
-    @if (problem() || serverError(); as message) {
-      <p role="alert" class="text-allarme font-semibold">{{ message }}</p>
-    }
-    <div class="flex flex-col gap-3">
-      <button class="btn btn-primary" [disabled]="busy()">{{ submitLabel() }}</button>
-      @if (!template()) {
-        <app-save-template [source]="collect" />
-      }
-    </div>
   </div>
 </form>

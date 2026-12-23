@@ -101,6 +101,10 @@
   [tabindex='-1']:focus-visible {
     outline: none; /* fokus przeniesiony programowo, nie do obsługi */
   }
+  /* Fokus z klawiatury nie może schować się pod przyklejonym paskiem kreatora. */
+  app-poll-form :is(input, select, textarea, button, summary) {
+    scroll-margin-block: 7rem 1rem;
+  }
   dialog {
     margin: auto;
     color: inherit;

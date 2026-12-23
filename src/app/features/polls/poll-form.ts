@@ -49,6 +49,7 @@ export class PollForm implements OnInit {
   readonly initial = input<PollDraft>();
   /** Szablon ma nazwę zamiast tytułu i może nie mieć osób. */
   readonly template = input(false);
+  readonly heading = input.required<string>();
   readonly submitLabel = input.required<string>();
   readonly busy = input(false);
   readonly serverError = input('');

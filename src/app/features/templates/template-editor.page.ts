@@ -10,15 +10,18 @@ import { draftOfTemplate } from './template';
   selector: 'app-template-editor-page',
   imports: [LoadFailure, PollForm],
   template: `
-    <h1 class="mb-5">{{ id() ? 'Edycja szablonu' : 'Nowy szablon' }}</h1>
+    @let heading = id() ? 'Edycja szablonu' : 'Nowy szablon';
     @if (template.error(); as error) {
+      <h1 class="mb-5">{{ heading }}</h1>
       <app-load-failure [error]="error" (retry)="template.reload()" />
     } @else if (template.isLoading()) {
+      <h1 class="mb-5">{{ heading }}</h1>
       <p role="status">Wczytuję…</p>
     } @else {
       <app-poll-form
         [template]="true"
         [initial]="template.value()?.draft"
+        [heading]="heading"
         submitLabel="Zapisz szablon"
         [busy]="busy()"
         [serverError]="error()"

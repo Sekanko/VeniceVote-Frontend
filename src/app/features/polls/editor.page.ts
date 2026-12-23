@@ -12,14 +12,17 @@ import { PollForm } from './poll-form';
   selector: 'app-editor-page',
   imports: [LoadFailure, PollForm],
   template: `
-    <h1 class="mb-5">{{ id() ? 'Edycja ankiety' : 'Nowa ankieta' }}</h1>
+    @let heading = id() ? 'Edycja ankiety' : 'Nowa ankieta';
     @if (draft.error(); as error) {
+      <h1 class="mb-5">{{ heading }}</h1>
       <app-load-failure [error]="error" (retry)="draft.reload()" />
     } @else if (draft.isLoading()) {
+      <h1 class="mb-5">{{ heading }}</h1>
       <p role="status">Wczytuję…</p>
     } @else {
       <app-poll-form
         [initial]="draft.value() ?? undefined"
+        [heading]="heading"
         [submitLabel]="id() ? 'Zapisz zmiany' : 'Rozpocznij głosowanie'"
         [busy]="busy()"
         [serverError]="error()"
