@@ -14,7 +14,7 @@ import { ProfileMenu } from './shared/profile-menu';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, ProfileMenu],
-  host: { class: 'flex min-h-dvh flex-col' },
+  host: { class: 'flex min-h-dvh flex-col overflow-x-clip' },
   template: `
     <a
       href="#main"
@@ -44,7 +44,10 @@ import { ProfileMenu } from './shared/profile-menu';
         }
       </div>
     </header>
-    <div class="h-14 bg-[url('/arcade.svg')] bg-repeat-x" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none relative z-1 h-14 bg-[url('/arcade.svg')] bg-repeat-x"
+      aria-hidden="true"
+    ></div>
     @if (error()) {
       <p role="alert" class="bg-porpora text-carta px-4 py-2 text-center">{{ error() }}</p>
     }

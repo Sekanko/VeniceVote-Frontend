@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { Hero } from '../../shared/hero';
 
 const ERRORS: Record<string, string> = {
   access_denied: 'Logowanie zostało przerwane.',
@@ -7,22 +8,23 @@ const ERRORS: Record<string, string> = {
 };
 
 @Component({
+  imports: [Hero],
   selector: 'app-login-page',
   template: `
-    <section class="sheet mx-auto max-w-2xl px-6! py-10! text-center">
-      <h1 class="text-4xl!">Głosuje rada, rozstrzyga los</h1>
-      <p class="mx-auto mt-4 max-w-prose text-xl">
+    <app-hero>
+      <h1 class="text-4xl! sm:text-5xl!">Głosuje rada, rozstrzyga los</h1>
+      <p class="mt-4 text-xl">
         Od 1268 roku Wenecja wybierała dożę, przeplatając głosowanie z losowaniem. Zrób to samo z
         obiadem, filmem albo planem na weekend: każdy głos powiększa wycinek koła, a koło kręci się
         u wszystkich naraz.
       </p>
       @if (errorText(); as text) {
-        <p role="alert" class="text-porpora mt-6 font-semibold">{{ text }}</p>
+        <p role="alert" class="bg-porpora mt-6 px-4 py-2 font-semibold">{{ text }}</p>
       }
-      <a class="btn btn-primary mt-8 px-8! text-xl" [href]="loginUrl()"
+      <a class="btn btn-primary border-oro! mt-7 px-8! text-xl" [href]="loginUrl()"
         >Zaloguj się przez SekankoAuth</a
       >
-    </section>
+    </app-hero>
   `,
 })
 export class LoginPage {
