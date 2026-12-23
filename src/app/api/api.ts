@@ -1,0 +1,69 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom, Observable } from 'rxjs';
+import type {
+  LogoutResult,
+  Poll,
+  PollInput,
+  PollPage,
+  Template,
+  TemplateInput,
+  User,
+} from './models';
+
+@Injectable({ providedIn: 'root' })
+export class Api {
+  private readonly http = inject(HttpClient);
+
+  me = () => send(this.http.get<User>('/api/me'));
+  logout = () => send(this.http.post<LogoutResult>('/api/auth/logout', null));
+  searchUsers = (q: string) => send(this.http.get<User[]>('/api/users', { params: { q } }));
+
+  polls = (scope: 'owned' | 'assigned', before?: string) =>
+    send(this.http.get<PollPage>('/api/polls', { params: before ? { scope, before } : { scope } }));
+  poll = (id: string) => send(this.http.get<Poll>(`/api/polls/${id}`));
+  createPoll = (input: PollInput) => send(this.http.post<Poll>('/api/polls', input));
+  updatePoll = (id: string, input: PollInput) =>
+    send(this.http.put<Poll>(`/api/polls/${id}`, input));
+  vote = (id: string, optionIds: string[]) =>
+    send(this.http.post<Poll>(`/api/polls/${id}/vote`, { optionIds }));
+  closePoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/close`, null));
+  cancelPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/cancel`, null));
+
+  templates = () => send(this.http.get<Template[]>('/api/templates'));
+  template = (id: string) => send(this.http.get<Template>(`/api/templates/${id}`));
+  createTemplate = (input: TemplateInput) =>
+    send(this.http.post<Template>('/api/templates', input));
+  updateTemplate = (id: string, input: TemplateInput) =>
+    send(this.http.put<Template>(`/api/templates/${id}`, input));
+  deleteTemplate = (id: string) => send(this.http.delete<void>(`/api/templates/${id}`));
+}
+
+/** Błąd z komunikatem, który można pokazać użytkownikowi. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function send<T>(request: Observable<T>): Promise<T> {
+  try {
+    return await firstValueFrom(request);
+  } catch (error) {
+    if (!(error instanceof HttpErrorResponse)) throw error;
+    const message: unknown = error.error?.message;
+    throw new ApiError(
+      error.status,
+      typeof message === 'string' && error.status > 0
+        ? message
+        : 'Brak połączenia z serwerem. Spróbuj ponownie.',
+    );
+  }
+}
+
+export function messageOf(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Coś poszło nie tak. Spróbuj ponownie.';
+}

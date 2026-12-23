@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+@import '@fontsource/cinzel/latin-600.css';
+@import '@fontsource/cinzel/latin-ext-600.css';
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-ext-400.css';
+@import '@fontsource/eb-garamond/latin-600.css';
+@import '@fontsource/eb-garamond/latin-ext-600.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/eb-garamond/latin-ext-400-italic.css';
+
+/* Barwy Serenissimy. Złoto jest ozdobą: na jasnym tle nie nadaje się na drobny tekst. */
+@theme {
+  --color-porpora: #8b1e2d;
+  --color-porpora-dark: #5a1220;
+  --color-oro: #c9a227;
+  --color-oro-light: #e3c25a;
+  --color-laguna: #1f4e4a;
+  --color-laguna-dark: #10302e;
+  --color-pergamena: #f3e9d2;
+  --color-carta: #fbf6ea;
+  --color-inchiostro: #1e1a17;
+  --color-seppia: #6a5846;
+  --font-display: 'Cinzel', serif;
+  --font-body: 'EB Garamond', serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-pergamena) url('/lozenge.svg');
+    color: var(--color-inchiostro);
+    font-family: var(--font-body);
+    font-size: 112.5%;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: 1.75rem;
+  }
+  h2 {
+    font-size: 1.25rem;
+  }
+  button,
+  [role='button'],
+  label:has(input[type='checkbox'], input[type='radio']) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-oro);
+    outline-offset: 2px;
+  }
+  dialog {
+    margin: auto;
+  }
+}
+
+@layer components {
+  .sheet {
+    background: var(--color-carta);
+    border: 1px solid color-mix(in srgb, var(--color-oro) 60%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--color-oro) 35%, transparent);
+    outline-offset: -6px;
+    box-shadow: 0 2px 10px rgb(90 18 32 / 0.08);
+    padding: 1.25rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border: 1px solid var(--color-porpora);
+    color: var(--color-porpora);
+    font-weight: 600;
+    text-align: center;
+  }
+  .btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-porpora) 10%, transparent);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+  }
+  .btn-primary {
+    background: var(--color-porpora);
+    color: var(--color-carta);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-porpora-dark);
+  }
+  .btn-quiet {
+    border-color: transparent;
+    padding-inline: 0.6rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    background: white;
+    border: 1px solid var(--color-seppia);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-seppia);
+    background: white;
+  }
+  .chip:has(:checked),
+  .chip[aria-pressed='true'] {
+    background: var(--color-laguna);
+    border-color: var(--color-laguna);
+    color: white;
+  }
+  .chip:has(:focus-visible) {
+    outline: 3px solid var(--color-oro);
+    outline-offset: 2px;
+  }
+  /* Ballotta: kulka, którą głosowano w Wenecji i od której pochodzi angielskie „ballot”. */
+  .ballotta {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3c4, var(--color-oro) 45%, #7d6212);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

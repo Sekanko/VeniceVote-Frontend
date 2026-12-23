@@ -1,0 +1,37 @@
+import { Component, computed, input } from '@angular/core';
+
+const ERRORS: Record<string, string> = {
+  access_denied: 'Logowanie zostało przerwane.',
+  expired: 'Logowanie trwało zbyt długo. Spróbuj jeszcze raz.',
+  unavailable: 'Serwer logowania nie odpowiada. Spróbuj za chwilę.',
+};
+
+@Component({
+  selector: 'app-login-page',
+  template: `
+    <section class="sheet mx-auto max-w-2xl px-6! py-10! text-center">
+      <h1 class="text-4xl!">Głosuje rada, rozstrzyga los</h1>
+      <p class="mx-auto mt-4 max-w-prose text-xl">
+        Od 1268 roku Wenecja wybierała dożę, przeplatając głosowanie z losowaniem. Zrób to samo z
+        obiadem, filmem albo planem na weekend: każdy głos powiększa wycinek koła, a koło kręci się
+        u wszystkich naraz.
+      </p>
+      @if (errorText(); as text) {
+        <p role="alert" class="text-porpora mt-6 font-semibold">{{ text }}</p>
+      }
+      <a class="btn btn-primary mt-8 px-8! text-xl" [href]="loginUrl()">Zaloguj przez Sekanko</a>
+    </section>
+  `,
+})
+export class LoginPage {
+  readonly returnTo = input<string>();
+  readonly error = input<string>();
+
+  protected readonly errorText = computed(() => {
+    const code = this.error();
+    return code ? (ERRORS[code] ?? 'Nie udało się zalogować. Spróbuj ponownie.') : '';
+  });
+  protected readonly loginUrl = computed(
+    () => '/api/auth/login?returnTo=' + encodeURIComponent(this.returnTo() ?? '/'),
+  );
+}
