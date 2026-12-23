@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { signedIn } from './core/session';
 
 export const routes: Routes = [
   {
@@ -11,4 +12,54 @@ export const routes: Routes = [
     title: 'Prywatność',
     loadComponent: () => import('./features/privacy/privacy.page').then((m) => m.PrivacyPage),
   },
+  {
+    path: '',
+    canActivate: [signedIn],
+    children: [
+      {
+        path: '',
+        title: 'Pulpit',
+        loadComponent: () => import('./features/polls/dashboard.page').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'polls/new',
+        title: 'Nowa ankieta',
+        loadComponent: () => import('./features/polls/editor.page').then((m) => m.EditorPage),
+      },
+      {
+        path: 'polls/:id',
+        title: 'Ankieta',
+        loadComponent: () => import('./features/polls/poll.page').then((m) => m.PollPage),
+      },
+      {
+        path: 'polls/:id/edit',
+        title: 'Edycja ankiety',
+        loadComponent: () => import('./features/polls/editor.page').then((m) => m.EditorPage),
+      },
+      {
+        path: 'templates',
+        title: 'Szablony',
+        loadComponent: () =>
+          import('./features/templates/templates.page').then((m) => m.TemplatesPage),
+      },
+      {
+        path: 'templates/new',
+        title: 'Nowy szablon',
+        loadComponent: () =>
+          import('./features/templates/template-editor.page').then((m) => m.TemplateEditorPage),
+      },
+      {
+        path: 'templates/:id/edit',
+        title: 'Edycja szablonu',
+        loadComponent: () =>
+          import('./features/templates/template-editor.page').then((m) => m.TemplateEditorPage),
+      },
+      {
+        path: 'history',
+        title: 'Historia',
+        loadComponent: () => import('./features/history/history.page').then((m) => m.HistoryPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
 ];

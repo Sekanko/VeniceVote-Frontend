@@ -15,7 +15,9 @@ import { Avatar } from './shared/avatar';
       >Przejdź do treści</a
     >
     <header class="bg-porpora-dark text-carta">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-3 pb-1">
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-6 px-4 pt-3 pb-1"
+      >
         <a routerLink="/" class="font-display flex items-center gap-2 text-xl">
           <img src="logo.svg" alt="" width="40" height="40" />VeniceVote
         </a>
