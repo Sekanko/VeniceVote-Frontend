@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { addPerson, ANNA, BARTEK, CELINA, expectNoSidewaysScroll, login } from './helpers';
 
+test.describe.configure({ mode: 'parallel' });
+
 const shots = process.env['SHOTS'];
 
 test('trzy osoby: ankieta, głosy, wspólne koło, historia i kopia', async ({ browser }) => {
@@ -156,4 +158,40 @@ test('właściciel zamyka głosowanie wcześniej, a ograniczony ruch zatrzymuje 
   await expect(anna.getByRole('dialog').getByRole('heading')).toHaveText('Komedia', {
     timeout: 20_000,
   });
+});
+
+test('właściciel dopisany do głosujących dostaje kartę w otwartym pokoju', async ({ browser }) => {
+  await login(browser, BARTEK);
+  const anna = await login(browser, ANNA);
+  await anna.goto('/polls/new');
+  await anna.getByLabel('Pytanie').fill('Dokąd?');
+  await anna.getByLabel('Opcja 1', { exact: true }).fill('Murano');
+  await anna.getByLabel('Opcja 2', { exact: true }).fill('Burano');
+  await anna.getByRole('button', { name: `Usuń z ankiety: ${ANNA}` }).click();
+  await expect(anna.getByLabel('Dodaj osobę')).toBeFocused();
+  await addPerson(anna, BARTEK);
+  await anna.getByRole('button', { name: 'Rozpocznij głosowanie' }).click();
+  await expect(anna.getByText(`Czekamy na głosy: ${BARTEK}.`)).toBeVisible();
+
+  const editor = await anna.context().newPage();
+  await editor.goto(anna.url() + '/edit');
+  await addPerson(editor, ANNA);
+  await editor.getByRole('button', { name: 'Zapisz zmiany' }).click();
+  await expect(anna.getByRole('button', { name: 'Oddaj głos' })).toBeVisible();
+});
+
+test('niedostępny serwer: komunikat i ponowienie zamiast pustej strony', async ({ browser }) => {
+  const anna = await login(browser, ANNA);
+  await anna.route('**/api/me', (route) => route.fulfill({ status: 502 }));
+  await anna.goto('/history');
+  await expect(anna.getByText('Nie udało się otworzyć strony.')).toBeVisible();
+  await anna.unroute('**/api/me');
+  await anna.getByRole('link', { name: 'Spróbuj ponownie' }).click();
+  await expect(anna.getByRole('heading', { name: 'Historia' })).toBeVisible();
+  await anna.getByRole('link', { name: 'Pulpit' }).click();
+  await anna.getByRole('main').getByRole('link').last().focus();
+  await anna.keyboard.press('Tab');
+  await anna.keyboard.press('Shift+Tab');
+  const outline = await anna.evaluate(() => getComputedStyle(document.activeElement!).outlineWidth);
+  expect(outline).toBe('3px');
 });

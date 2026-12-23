@@ -9,7 +9,7 @@ const running = process.env['BASE_URL'];
 export default defineConfig({
   testDir: 'e2e',
   timeout: 90_000,
-  workers: 1,
+  workers: 4,
   use: {
     baseURL: running ?? 'http://localhost:4200',
     locale: 'pl-PL',

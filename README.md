@@ -38,7 +38,7 @@ zależy od zegara urządzenia.
 Pliki trafiają do katalogu, z którego serwuje je wspólne Caddy. Node na serwerze nie jest potrzebny:
 
 ```bash
-docker build --output ../www/venicevote .
+mkdir -p ../www/venicevote && chmod 755 ../www/venicevote && docker build --output ../www/venicevote .
 ```
 
 Nagłówki bezpieczeństwa (CSP) i pamięć podręczną ustawia blok `venicevote.sekankodev.pl` w `../Caddyfile`.
