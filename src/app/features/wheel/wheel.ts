@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Slice, Spin } from '../../api/models';
+import { Motion } from '../../core/motion';
 import { formatShare } from '../../shared/poll';
 import { angleAt, ARCHES, endOf } from './geometry';
 
@@ -80,7 +81,7 @@ export class Wheel {
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly size = signal(0);
-  private readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly motion = inject(Motion);
   private face?: HTMLCanvasElement;
   private frame = 0;
 
@@ -105,6 +106,7 @@ export class Wheel {
       const slices = this.slices();
       const spin = this.spin();
       const now = this.now();
+      const still = this.motion.reduced();
       cancelAnimationFrame(this.frame);
       if (!pixels) return;
       const canvas = this.canvas().nativeElement;
@@ -114,7 +116,7 @@ export class Wheel {
         if (!spin) return this.draw(canvas, 0);
         const time = now();
         const running = time < endOf(spin);
-        this.draw(canvas, running && this.reducedMotion ? 0 : angleAt(spin, time));
+        this.draw(canvas, running && still ? 0 : angleAt(spin, time));
         if (running) this.frame = requestAnimationFrame(tick);
       };
       tick();

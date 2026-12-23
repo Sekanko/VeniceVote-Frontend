@@ -10,6 +10,7 @@ import {
 import { DestroyRef } from '@angular/core';
 import confetti from 'canvas-confetti';
 import type { Slice } from '../../api/models';
+import { Motion } from '../../core/motion';
 import { formatShare } from '../../shared/poll';
 
 @Component({
@@ -44,6 +45,8 @@ export class ResultDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
+  private readonly motion = inject(Motion);
+
   protected share = () => formatShare(this.winner().weight);
 
   constructor() {
@@ -52,10 +55,8 @@ export class ResultDialog {
       // Inne okno (np. nazwa szablonu) nie może zasłonić wyniku.
       document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
       this.dialog().nativeElement.showModal();
-      const fire = confetti.create(this.canvas().nativeElement, {
-        resize: true,
-        disableForReducedMotion: true,
-      });
+      if (this.motion.reduced()) return;
+      const fire = confetti.create(this.canvas().nativeElement, { resize: true });
       const colors = ['#c9a227', '#e3c25a', '#8b1e2d', '#fbf6ea'];
       const burst = (x: number, angle: number) =>
         fire({

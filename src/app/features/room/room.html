@@ -30,6 +30,20 @@
   <p role="alert" class="bg-lacca text-avorio mt-3 px-4 py-2">{{ connection()?.error() }}</p>
 }
 
+@if (motion.undecided() && phase() !== 'done' && phase() !== 'cancelled') {
+  <div
+    class="border-oro/60 bg-carta mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border px-3 py-1.5"
+  >
+    <p class="leading-tight">Twoje urządzenie wyłącza animacje, więc nie zobaczysz ruchu koła.</p>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-primary" (click)="motion.choose('on')">
+        Włącz animacje
+      </button>
+      <button type="button" class="btn btn-quiet" (click)="motion.choose('off')">Zostaw tak</button>
+    </div>
+  </div>
+}
+
 <!--
   Kafelki dzielą między siebie wysokość, która została na ekranie, a dłuższe listy przewijają się w środku.
   Na szerokim ekranie widać wszystkie, na węższym jeden naraz, wybierany na dole.

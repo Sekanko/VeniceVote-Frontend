@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 import { Api, messageOf } from '../../api/api';
 import type { Poll, PollInput, User } from '../../api/models';
 import { FocusOnShow, focusLater } from '../../core/focus';
+import { Motion } from '../../core/motion';
 import { Session } from '../../core/session';
 import { Sound } from '../../core/sound';
 import { Avatar } from '../../shared/avatar';
@@ -56,6 +57,7 @@ export class RoomView implements OnInit {
   private readonly destroyed = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly sound = inject(Sound);
+  protected readonly motion = inject(Motion);
   protected readonly me = inject(Session).user;
   readonly initial = input.required<Poll>();
   /** Ktoś właśnie przypisał mnie do tej ankiety: najpierw trzeba zagłosować. */

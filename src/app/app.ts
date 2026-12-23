@@ -7,6 +7,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
+import { Motion } from './core/motion';
 import { NavigationFailure } from './core/navigation-failure';
 import { Session } from './core/session';
 import { ProfileMenu } from './shared/profile-menu';
@@ -87,6 +88,7 @@ export class App {
   protected readonly error = signal('');
 
   constructor() {
+    inject(Motion); // od startu, bo ustawia też animacje w styles.css
     inject(Router)
       .events.pipe(takeUntilDestroyed())
       .subscribe((event) => {
