@@ -66,7 +66,7 @@ test('bot na serwerze, wynik wysłany sam i ponownie z pokoju', async ({ browser
   const preview = creator.getByTestId('discord-preview');
   await expect(preview).toContainText('Wygrywa: Marco (66,7%)');
   await creator.getByText('Własna', { exact: true }).click();
-  const message = creator.getByLabel('Treść wiadomości na Discorda');
+  const message = creator.getByLabel('Treść wiadomości');
   await message.fill(`${title}: płynie **{wynik}**! `);
   await creator.getByRole('button', { name: '{link}' }).click();
   await expect(message).toHaveValue(`${title}: płynie **{wynik}**! {link}`);

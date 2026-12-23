@@ -36,7 +36,7 @@ const ERRORS: Record<string, string> = {
           serwerze uprawnienie „Zarządzanie serwerem”. Czy i co wysłać, ustawiasz osobno w każdej
           ankiecie.
         </p>
-        <ul class="mt-6 grid items-start gap-4 md:grid-cols-2">
+        <ul class="mt-6 grid gap-4 md:grid-cols-2">
           @for (server of d.servers; track server.id) {
             <li class="sheet">
               <h2 class="wrap-anywhere">{{ server.name }}</h2>

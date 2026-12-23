@@ -44,3 +44,39 @@ test('kreator: przyciski są obok nagłówka i zostają na ekranie', async ({ br
     }
   }
 });
+
+test('kreator: sąsiednie ramki są równe, a tytuł bierze się z nazwy szablonu', async ({
+  browser,
+}) => {
+  const anna = await login(browser, ANNA);
+  const name = `Piątkowy obiad ${Date.now()}`;
+  await anna.goto('/templates/new');
+  await anna.getByLabel('Nazwa szablonu').fill(name);
+  for (const [i, option] of ['Pizza', 'Sushi'].entries())
+    await anna.getByLabel(`Opcja ${i + 1}`, { exact: true }).fill(option);
+  await anna.getByRole('button', { name: 'Zapisz szablon' }).click();
+  await anna.getByRole('link', { name: `Użyj szablonu ${name}` }).click();
+  await expect(anna.getByLabel('Pytanie')).toHaveValue(name);
+
+  const frame = async (heading: string) =>
+    (await anna.locator('.sheet').filter({ hasText: heading }).first().boundingBox())!;
+  const expectEven = async () => {
+    const [options, people] = [await frame('Dodaj opcję'), await frame('Kto głosuje')];
+    expect(options.y).toBeCloseTo(people.y, 0);
+    expect(options.height).toBeCloseTo(people.height, 0);
+    expect(options.width).toBeCloseTo(people.width, 0);
+    const whole = people.x + people.width - options.x;
+    expect((await frame('Opcje dodatkowe')).width).toBeCloseTo(whole, 0);
+  };
+  await expectEven();
+  for (let i = 0; i < 4; i++)
+    await anna.getByRole('button', { name: 'Dodaj opcję', exact: true }).click();
+  await anna.getByText('Opcje dodatkowe').click();
+  await anna.getByRole('button', { name: 'Dodaj opcję specjalną' }).click();
+  await expectEven();
+  if (shots) await anna.screenshot({ path: `${shots}/rowne.png`, fullPage: true });
+
+  await anna.goto('/templates');
+  await anna.getByRole('button', { name: `Usuń szablon ${name}` }).click();
+  await anna.getByRole('button', { name: 'Usuń na stałe' }).click();
+});
