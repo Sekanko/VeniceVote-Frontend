@@ -1,0 +1,179 @@
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Api, messageOf } from '../../api/api';
+import type { Poll, PollInput, User } from '../../api/models';
+import { Session } from '../../core/session';
+import { Avatar } from '../../shared/avatar';
+import { draftOf, inputOf, plural } from '../../shared/poll';
+import { SaveTemplate } from '../../shared/save-template';
+import { endOf, formatShare, previewSlices } from '../wheel/geometry';
+import { paintOf, Wheel } from '../wheel/wheel';
+import { Chat } from './chat';
+import { RoomConnection } from './connection';
+import { ResultDialog } from './result-dialog';
+
+type Phase = 'gathering' | 'countdown' | 'spinning' | 'done' | 'cancelled';
+
+@Component({
+  selector: 'app-room',
+  imports: [RouterLink, Avatar, Chat, ResultDialog, SaveTemplate, Wheel],
+  templateUrl: './room.html',
+})
+export class RoomView implements OnInit {
+  private readonly api = inject(Api);
+  private readonly destroyed = inject(DestroyRef);
+  protected readonly me = inject(Session).user;
+  readonly initial = input.required<Poll>();
+
+  protected readonly connection = signal<RoomConnection | null>(null);
+  protected readonly poll = computed(() => this.connection()?.poll() ?? this.initial());
+  protected readonly status = computed(() => this.connection()?.status() ?? 'connecting');
+
+  /** Zmienia się tylko na granicach faz, a nie co klatkę. */
+  private readonly time = signal(0);
+  protected readonly now = () => this.connection()?.clock.now() ?? Date.now();
+  protected readonly phase = computed<Phase>(() => {
+    const { status, spin } = this.poll();
+    if (status === 'cancelled') return 'cancelled';
+    if (!spin) return 'gathering';
+    const now = Math.max(this.time(), this.now());
+    return now < spin.startAt ? 'countdown' : now < endOf(spin) ? 'spinning' : 'done';
+  });
+  protected readonly secondsLeft = computed(() => {
+    this.time();
+    return Math.max(1, Math.ceil((this.poll().spin!.startAt - this.now()) / 1000));
+  });
+
+  protected readonly slices = computed(
+    () => this.poll().spin?.slices ?? previewSlices(this.poll()),
+  );
+  protected readonly winner = computed(() => {
+    const spin = this.poll().spin;
+    return spin?.slices.find((s) => s.optionId === spin.winnerOptionId);
+  });
+  /** Kto widział koło w ruchu, dostaje okno z wynikiem. W historii wynik jest po prostu na stronie. */
+  private readonly witnessed = signal(false);
+  protected readonly dismissed = signal(false);
+  protected readonly showResult = computed(
+    () => this.phase() === 'done' && this.witnessed() && !this.dismissed(),
+  );
+
+  protected readonly council = computed(() => {
+    const poll = this.poll();
+    const seats = new Map((this.connection()?.seats() ?? []).map((s) => [s.user.id, s]));
+    const labels = new Map(poll.options.map((o) => [o.id, o.label]));
+    return poll.participants.map((p) => {
+      const seat = seats.get(p.user.id);
+      return {
+        user: p.user,
+        hasVoted: p.hasVoted,
+        present: !!seat,
+        ready: !!seat?.ready,
+        choices: (p.optionIds ?? []).map((id) => labels.get(id)).join(', '),
+      };
+    });
+  });
+  protected readonly spectators = computed(() => {
+    const players = new Set(this.poll().participants.map((p) => p.user.id));
+    return (this.connection()?.seats() ?? []).map((s) => s.user).filter((u) => !players.has(u.id));
+  });
+
+  protected readonly isOwner = computed(() => this.poll().owner.id === this.me()?.id);
+  protected readonly mine = computed(() =>
+    this.council().find((p) => p.user.id === this.me()?.id && p.hasVoted),
+  );
+  protected readonly voteCount = computed(() => this.council().filter((p) => p.hasVoted).length);
+  protected readonly waitingFor = computed(() => {
+    const council = this.council();
+    const names = (list: { user: User }[]) => list.map((p) => p.user.name).join(', ');
+    const voters = council.filter((p) => p.hasVoted);
+    if (this.poll().status === 'voting') {
+      const missing = council.filter((p) => !p.hasVoted);
+      if (missing.length) return `Czekamy na głosy: ${names(missing)}.`;
+    }
+    const undecided = voters.filter((p) => p.present && !p.ready);
+    if (undecided.length) return `Czekamy na gotowość: ${names(undecided)}.`;
+    if (!voters.some((p) => p.present)) return 'Czekamy, aż ktoś z głosujących wejdzie do pokoju.';
+    return 'Wszyscy gotowi.';
+  });
+
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  protected readonly confirming = linkedSignal<string, 'close' | 'cancel' | null>({
+    source: () => this.poll().status,
+    computation: () => null,
+  });
+  protected readonly copied = signal('');
+  protected readonly share = formatShare;
+  protected readonly paint = paintOf;
+  protected votes = (n: number) => plural(n, 'głos', 'głosy', 'głosów');
+
+  constructor() {
+    // Budzik na najbliższą granicę fazy; w odliczaniu co sekundę.
+    effect((onCleanup) => {
+      const spin = this.poll().spin;
+      const phase = this.phase();
+      this.time();
+      if (!spin || (phase !== 'countdown' && phase !== 'spinning')) return;
+      this.witnessed.set(true);
+      const left = (phase === 'countdown' ? spin.startAt : endOf(spin)) - this.now();
+      const wait = phase === 'countdown' ? left % 1000 || 1000 : left;
+      const timer = setTimeout(() => this.time.set(this.now()), Math.max(4, wait + 2));
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
+  ngOnInit(): void {
+    const connection = new RoomConnection(this.initial(), this.api.poll);
+    this.connection.set(connection);
+    this.destroyed.onDestroy(() => connection.stop());
+  }
+
+  protected toggleReady(): void {
+    this.connection()?.send({ type: 'ready', ready: !this.mine()?.ready });
+  }
+
+  protected say(body: string): void {
+    const connection = this.connection();
+    connection?.error.set('');
+    connection?.send({ type: 'chat', body });
+  }
+
+  protected async run(action: 'close' | 'cancel'): Promise<void> {
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const id = this.poll().id;
+      const poll = await (action === 'close' ? this.api.closePoll(id) : this.api.cancelPoll(id));
+      // Pokój mógł już przysłać nowszy stan, np. start koła.
+      const connection = this.connection();
+      if (connection && !connection.poll().spin) connection.poll.set(poll);
+    } catch (error) {
+      this.error.set(messageOf(error));
+    } finally {
+      this.confirming.set(null);
+      this.busy.set(false);
+    }
+  }
+
+  protected async copyLink(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      this.copied.set('Skopiowano link.');
+    } catch {
+      this.copied.set('Skopiuj adres z paska przeglądarki.');
+    }
+  }
+
+  protected readonly asInput = (): PollInput => inputOf(draftOf(this.poll()));
+}
