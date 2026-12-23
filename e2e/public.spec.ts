@@ -1,5 +1,13 @@
 import { expect, Page, test } from '@playwright/test';
-import { addPerson, ANNA, BARTEK, CELINA, expectNoSidewaysScroll, login } from './helpers';
+import {
+  addPerson,
+  ANNA,
+  BARTEK,
+  CELINA,
+  expectNoSidewaysScroll,
+  fromProfile,
+  login,
+} from './helpers';
 
 test.describe.configure({ mode: 'parallel' });
 
@@ -31,7 +39,7 @@ test('publiczne głosowanie: dołączanie z pulpitu i z linku, blokada zapisów'
   await bartek.getByRole('button', { name: `Dołącz: ${title}` }).click();
   await bartek.getByText('Murano').click();
   await bartek.getByRole('button', { name: 'Oddaj głos' }).click();
-  await expect(anna.getByText('Oddane głosy: 1 z 1')).toBeVisible();
+  await expect(anna.getByText('Frekwencja: 100% (1 z 1 uprawnionych)')).toBeVisible();
 
   // Blokada działa od razu, także dla kogoś, kto ma już otwarty link.
   await celina.goto(anna.url());
@@ -83,6 +91,21 @@ test('odrzucenie zaproszenia znika z pulpitu, a właściciel o nim wie', async (
   await celina.getByRole('button', { name: 'Tak, odrzuć' }).click();
   await expect(celina.getByRole('heading', { name: 'Zaproszenia' })).toBeVisible();
   await expect(anna.getByText('Czekamy na gotowość')).toBeVisible();
+
+  // Odrzucone zaproszenia obniżają frekwencję: w pokoju, w oknie z wynikiem i w historii.
+  const turnout = 'Frekwencja: 33,3% (1 z 3 uprawnionych)';
+  await expect(anna.getByText(turnout)).toBeVisible();
+  await anna.getByRole('button', { name: 'Gotowość' }).click();
+  await expect(anna.getByRole('dialog').getByText(turnout)).toBeVisible({ timeout: 20_000 });
+  if (shots) {
+    await anna.waitForTimeout(2500);
+    await anna.screenshot({ path: `${shots}/wynik-frekwencja.png` });
+  }
+  await anna.keyboard.press('Escape');
+  await fromProfile(anna, 'Historia');
+  const card = anna.getByRole('link', { name: title });
+  await expect(card).toContainText(turnout);
+  if (shots) await anna.screenshot({ path: `${shots}/historia-frekwencja.png` });
 });
 
 test('strona startowa: baner, zaproszenia i publiczne głosowania', async ({ browser }) => {

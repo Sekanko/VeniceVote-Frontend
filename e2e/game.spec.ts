@@ -235,6 +235,10 @@ test('właściciel wymusza koło bez brakującego głosu i bez gotowości', asyn
     await expect(page.getByRole('dialog').getByRole('heading')).toHaveText('Gondolier', {
       timeout: 20_000,
     });
+  await expect(anna.getByRole('dialog').getByText('50% (1 z 2 uprawnionych)')).toBeVisible();
+  await anna.keyboard.press('Escape');
+  await expect(anna.getByRole('listitem').filter({ hasText: CELINA })).toContainText('Bez głosu');
+  if (shots) await anna.screenshot({ path: `${shots}/pokoj-frekwencja.png`, fullPage: true });
 });
 
 test('menu profilu: klawiatura, kliknięcie obok i wylogowanie', async ({ browser }) => {
