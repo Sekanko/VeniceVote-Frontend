@@ -1,10 +1,12 @@
 import type { Template } from '../../api/models';
 import { describeRule, plural, type PollDraft } from '../../shared/poll';
 
+/** Nazwa szablonu staje się pytaniem ankiety. W edycji szablonu jest po prostu jego nazwą. */
 export function draftOfTemplate(template: Template): PollDraft {
   const users = new Map(template.participants.map((u) => [u.id, u]));
   return {
     ...template.config,
+    title: template.name,
     participants: template.config.participants.flatMap(({ userId, voteRule }) => {
       const user = users.get(userId);
       return user ? [{ user, voteRule }] : [];

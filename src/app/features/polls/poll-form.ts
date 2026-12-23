@@ -85,7 +85,7 @@ export class PollForm implements OnInit {
     const labels = basic.filter((label) => label.trim());
     const [first = 'Pierwsza opcja', second = 'Druga opcja'] = labels;
     return {
-      pytanie: (!this.template() && title.trim()) || 'Pytanie z ankiety',
+      pytanie: title.trim() || 'Pytanie z ankiety',
       wynik: first,
       udział: formatShare(2 / 3),
       frekwencja: '75% (3 z 4 uprawnionych)',

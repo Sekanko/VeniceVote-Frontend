@@ -20,7 +20,7 @@ import { draftOfTemplate } from './template';
     } @else {
       <app-poll-form
         [template]="true"
-        [initial]="template.value()?.draft"
+        [initial]="template.value()"
         [heading]="heading"
         submitLabel="Zapisz szablon"
         [busy]="busy()"
@@ -41,21 +41,14 @@ export class TemplateEditorPage {
     params: () => this.id(),
     loader: async ({ params: id }) => {
       const template = await this.api.template(id);
-      // Formularz pokazuje nazwę szablonu w miejscu tytułu; tytuł ankiety zostaje, jaki był.
-      return {
-        title: template.config.title,
-        draft: { ...draftOfTemplate(template), title: template.name },
-      };
+      return draftOfTemplate(template);
     },
   });
 
   protected async save(input: PollInput): Promise<void> {
     this.busy.set(true);
     this.error.set('');
-    const body = {
-      name: input.title,
-      config: { ...input, title: this.template.value()?.title ?? '' },
-    };
+    const body = { name: input.title, config: input };
     try {
       const id = this.id();
       await (id ? this.api.updateTemplate(id, body) : this.api.createTemplate(body));
