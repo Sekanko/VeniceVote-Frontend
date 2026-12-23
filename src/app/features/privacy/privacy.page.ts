@@ -24,7 +24,8 @@ import { Component } from '@angular/core';
         widzą właściciel ankiety i osoby do niej przypisane, a w ankiecie publicznej także każdy,
         kto do niej dołączy. Cudze głosy widać dopiero po oddaniu własnego. Tytuł publicznej
         ankiety, nazwę właściciela i liczbę głosów widzi każdy zalogowany, dopóki można do niej
-        dołączyć. Gdy odrzucisz zaproszenie, dowie się o tym właściciel ankiety.
+        dołączyć. Gdy odrzucisz zaproszenie, dowie się o tym właściciel ankiety, a pozostali zobaczą
+        tylko frekwencję.
       </p>
       <h2>Jak długo</h2>
       <p>

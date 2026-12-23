@@ -17,9 +17,9 @@ import type { Poll, PollInput, User } from '../../api/models';
 import { FocusOnShow, focusLater } from '../../core/focus';
 import { Session } from '../../core/session';
 import { Avatar } from '../../shared/avatar';
-import { draftOf, inputOf, mustVote } from '../../shared/poll';
+import { describeTurnout, draftOf, formatShare, inputOf, mustVote } from '../../shared/poll';
 import { SaveTemplate } from '../../shared/save-template';
-import { endOf, formatShare, previewSlices } from '../wheel/geometry';
+import { endOf, previewSlices } from '../wheel/geometry';
 import { paintOf, Wheel } from '../wheel/wheel';
 import { Chat } from './chat';
 import { RoomConnection } from './connection';
@@ -106,6 +106,9 @@ export class RoomView implements OnInit {
     this.council().find((p) => p.user.id === this.me()?.id && p.hasVoted),
   );
   protected readonly voteCount = computed(() => this.council().filter((p) => p.hasVoted).length);
+  protected readonly turnout = computed(() =>
+    describeTurnout(this.voteCount(), this.poll().eligibleCount),
+  );
   protected readonly waitingFor = computed(() => {
     const council = this.council();
     const names = (list: { user: User }[]) => list.map((p) => p.user.name).join(', ');

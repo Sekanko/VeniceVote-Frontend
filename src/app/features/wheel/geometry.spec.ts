@@ -20,6 +20,7 @@ function poll(special: number, ballots: string[][]): Poll {
     status: 'voting',
     owner: user('a'),
     createdAt: 0,
+    eligibleCount: 3,
     public: false,
     entriesOpen: true,
     voteRule: { counts: [1], all: false },

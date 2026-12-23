@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PollSummary } from '../api/models';
-import { formatDate } from './poll';
+import { describeTurnout, formatDate } from './poll';
 
 @Component({
   selector: 'app-poll-card',
@@ -14,6 +14,9 @@ import { formatDate } from './poll';
         <span class="mt-auto pt-2 font-semibold" [class.text-porpora]="needsMe()">{{
           state()
         }}</span>
+        @if (turnout(); as text) {
+          <span class="text-seppia">Frekwencja: {{ text }}</span>
+        }
       </a>
       <div class="flex flex-wrap items-center gap-2 empty:hidden"><ng-content /></div>
     </article>
@@ -28,6 +31,13 @@ export class PollCard {
   protected readonly needsMe = computed(
     () => this.assigned() && this.poll().status === 'voting' && !this.poll().hasVoted,
   );
+  /** Dopiero po głosowaniu: wcześniej ważniejsze jest, na ile głosów jeszcze czekamy. */
+  protected readonly turnout = computed(() => {
+    const { status, voteCount, eligibleCount } = this.poll();
+    return status === 'closed' || status === 'finished'
+      ? describeTurnout(voteCount, eligibleCount)
+      : '';
+  });
   protected readonly state = computed(() => {
     const p = this.poll();
     switch (p.status) {

@@ -19,7 +19,3 @@ export function angleAt(spin: Spin, serverNow: number): number {
   const progress = Math.min(1, Math.max(0, (serverNow - spin.startAt) / spin.durationMs));
   return spin.targetAngle * (1 - (1 - progress) ** 4);
 }
-
-export function formatShare(weight: number): string {
-  return `${(weight * 100).toLocaleString('pl', { maximumFractionDigits: 1 })}%`;
-}

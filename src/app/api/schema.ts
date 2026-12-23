@@ -452,6 +452,8 @@ export interface components {
       options: components['schemas']['PollOption'][];
       voteRule: components['schemas']['VoteRule'];
       participants: components['schemas']['Participant'][];
+      /** @description Uprawnieni do głosowania, razem z tymi, którzy odrzucili zaproszenie; podstawa frekwencji */
+      eligibleCount: number;
       public: boolean;
       /** @description Ma znaczenie tylko w ankiecie publicznej, dopóki trwa głosowanie */
       entriesOpen: boolean;
@@ -467,6 +469,8 @@ export interface components {
       /** Format: int64 */
       createdAt: number;
       participantCount: number;
+      /** @description Uprawnieni do głosowania, razem z tymi, którzy odrzucili zaproszenie; podstawa frekwencji */
+      eligibleCount: number;
       voteCount: number;
       hasVoted: boolean;
       public: boolean;

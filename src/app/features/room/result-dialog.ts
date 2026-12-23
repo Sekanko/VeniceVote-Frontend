@@ -10,7 +10,7 @@ import {
 import { DestroyRef } from '@angular/core';
 import confetti from 'canvas-confetti';
 import type { Slice } from '../../api/models';
-import { formatShare } from '../wheel/geometry';
+import { formatShare } from '../../shared/poll';
 
 @Component({
   selector: 'app-result-dialog',
@@ -30,6 +30,7 @@ import { formatShare } from '../wheel/geometry';
       <p class="text-seppia text-xl italic">Los rozstrzygnął</p>
       <h2 id="winner" class="text-porpora mt-2 text-4xl! wrap-anywhere">{{ winner().label }}</h2>
       <p class="mt-3">Udział w kole: {{ share() }}</p>
+      <p>Frekwencja: {{ turnout() }}</p>
       <button type="button" class="btn btn-primary mt-7 px-8!" (click)="dialog.close()">
         Zamknij
       </button>
@@ -38,6 +39,7 @@ import { formatShare } from '../wheel/geometry';
 })
 export class ResultDialog {
   readonly winner = input.required<Slice>();
+  readonly turnout = input.required<string>();
   readonly closed = output<void>();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');

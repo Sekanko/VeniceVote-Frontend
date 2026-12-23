@@ -49,6 +49,15 @@ export function describeRule(rule: VoteRule): string {
   return parts.length ? `${parts.join(', ')} albo ${last}` : last;
 }
 
+export function formatShare(weight: number): string {
+  return `${(weight * 100).toLocaleString('pl', { maximumFractionDigits: 1 })}%`;
+}
+
+/** Np. „66,7% (2 z 3 uprawnionych)”. Uprawnieni to także nieobecni i ci, którzy odrzucili zaproszenie. */
+export function describeTurnout(voted: number, eligible: number): string {
+  return `${formatShare(eligible ? voted / eligible : 0)} (${voted} z ${eligible} uprawnionych)`;
+}
+
 /** Polska odmiana: 1 głos, 2 głosy, 5 głosów, 22 głosy. */
 export function plural(n: number, one: string, few: string, many: string): string {
   const units = n % 10;

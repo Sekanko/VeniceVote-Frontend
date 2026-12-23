@@ -10,7 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Slice, Spin } from '../../api/models';
-import { angleAt, endOf, formatShare } from './geometry';
+import { formatShare } from '../../shared/poll';
+import { angleAt, endOf } from './geometry';
 
 /** Barwy strony, a dalej marmury i pigmenty w tej samej tonacji: tło wycinka i kolor napisu. */
 const PAINTS: [string, string][] = [
