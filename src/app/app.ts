@@ -9,11 +9,11 @@ import {
 } from '@angular/router';
 import { NavigationFailure } from './core/navigation-failure';
 import { Session } from './core/session';
-import { Avatar } from './shared/avatar';
+import { ProfileMenu } from './shared/profile-menu';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ProfileMenu],
   host: { class: 'flex min-h-dvh flex-col' },
   template: `
     <a
@@ -30,25 +30,17 @@ import { Avatar } from './shared/avatar';
           <img src="logo.svg" alt="" width="40" height="40" />VeniceVote
         </a>
         @if (session.user(); as user) {
-          <nav aria-label="Główna" class="order-last flex w-full gap-5 sm:order-none sm:w-auto">
-            @for (link of links; track link.to) {
-              <a
-                [routerLink]="link.to"
-                routerLinkActive="border-oro!"
-                [routerLinkActiveOptions]="{ exact: link.to === '/' }"
-                ariaCurrentWhenActive="page"
-                class="border-b-2 border-transparent py-2 hover:border-carta/50"
-                >{{ link.label }}</a
-              >
-            }
+          <nav aria-label="Główna">
+            <a
+              routerLink="/"
+              routerLinkActive="border-oro!"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              class="border-b-2 border-transparent py-2 hover:border-carta/50"
+              >Pulpit</a
+            >
           </nav>
-          <div class="ml-auto flex items-center gap-3">
-            <app-avatar [user]="user" />
-            <span class="hidden max-w-40 truncate md:inline">{{ user.name }}</span>
-            <button type="button" class="py-2 underline underline-offset-4" (click)="logout()">
-              Wyloguj
-            </button>
-          </div>
+          <app-profile-menu class="ml-auto" [user]="user" (logout)="logout()" />
         }
       </div>
     </header>
@@ -74,11 +66,6 @@ export class App {
   protected readonly session = inject(Session);
   protected readonly failure = inject(NavigationFailure);
   protected readonly error = signal('');
-  protected readonly links = [
-    { to: '/', label: 'Pulpit' },
-    { to: '/templates', label: 'Szablony' },
-    { to: '/history', label: 'Historia' },
-  ];
 
   constructor() {
     inject(Router)
