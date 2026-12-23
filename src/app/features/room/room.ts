@@ -27,6 +27,8 @@ import { ResultDialog } from './result-dialog';
 
 type Phase = 'syncing' | 'gathering' | 'countdown' | 'spinning' | 'done' | 'cancelled';
 
+type OwnerAction = 'spin' | 'close' | 'cancel';
+
 @Component({
   selector: 'app-room',
   imports: [RouterLink, Avatar, Chat, FocusOnShow, ResultDialog, SaveTemplate, Wheel],
@@ -120,10 +122,27 @@ export class RoomView implements OnInit {
 
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly confirming = linkedSignal<string, 'close' | 'cancel' | null>({
+  protected readonly confirming = linkedSignal<string, OwnerAction | null>({
     source: () => this.poll().status,
     computation: () => null,
   });
+  /** Co się stanie po potwierdzeniu, z nazwiskami osób, na które nie czekamy. */
+  protected readonly consequences = computed(() => {
+    const action = this.confirming();
+    if (action === 'close')
+      return 'Kto jeszcze nie zagłosował, straci tę możliwość. Koło ruszy, gdy obecni będą gotowi.';
+    if (action === 'cancel') return 'Ankieta zakończy się bez losowania. Nie da się tego cofnąć.';
+    const missing = this.council().filter((p) => !p.hasVoted);
+    const skipped = missing.length
+      ? ` Bez głosu zostaną: ${missing.map((p) => p.user.name).join(', ')}.`
+      : '';
+    return `Koło ruszy od razu u wszystkich, bez czekania na gotowość.${skipped}`;
+  });
+  protected readonly labels: Record<OwnerAction, string> = {
+    spin: 'Zakręć teraz',
+    close: 'Zamknij głosowanie',
+    cancel: 'Anuluj ankietę',
+  };
   protected readonly copied = signal('');
   protected readonly share = formatShare;
   protected readonly paint = paintOf;
@@ -154,6 +173,12 @@ export class RoomView implements OnInit {
     this.destroyed.onDestroy(() => connection.stop());
   }
 
+  private readonly calls = {
+    spin: this.api.spinPoll,
+    close: this.api.closePoll,
+    cancel: this.api.cancelPoll,
+  };
+
   protected toggleReady(): void {
     this.connection()?.send({ type: 'ready', ready: !this.mine()?.ready });
   }
@@ -170,12 +195,12 @@ export class RoomView implements OnInit {
     focusLater('owner', this.injector);
   }
 
-  protected async run(action: 'close' | 'cancel'): Promise<void> {
+  protected async run(action: OwnerAction): Promise<void> {
     this.busy.set(true);
     this.error.set('');
     try {
       const id = this.poll().id;
-      const poll = await (action === 'close' ? this.api.closePoll(id) : this.api.cancelPoll(id));
+      const poll = await this.calls[action](id);
       // Pokój mógł już przysłać nowszy stan, np. start koła.
       const connection = this.connection();
       if (connection && !connection.poll().spin) connection.poll.set(poll);

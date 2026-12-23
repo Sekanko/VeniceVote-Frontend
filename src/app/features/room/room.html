@@ -129,23 +129,28 @@
         <h2 id="owner" tabindex="-1">Twoja ankieta</h2>
         @if (phase() === 'gathering') {
           @if (confirming(); as action) {
-            <p appFocusOnShow>
-              {{
-                action === 'close'
-                  ? 'Kto jeszcze nie zagłosował, straci tę możliwość. Koło ruszy, gdy obecni będą gotowi.'
-                  : 'Ankieta zakończy się bez losowania. Nie da się tego cofnąć.'
-              }}
-            </p>
+            <p appFocusOnShow>{{ consequences() }}</p>
             <button
               type="button"
               class="btn btn-primary w-full"
               [disabled]="busy()"
               (click)="run(action)"
             >
-              {{ action === 'close' ? 'Zamknij głosowanie' : 'Anuluj ankietę' }}
+              {{ labels[action] }}
             </button>
             <button type="button" class="btn btn-quiet w-full" (click)="keepPoll()">Wróć</button>
           } @else {
+            <button
+              type="button"
+              class="btn btn-primary w-full"
+              [disabled]="voteCount() === 0"
+              (click)="confirming.set('spin')"
+            >
+              Zakręć kołem teraz
+            </button>
+            @if (voteCount() === 0) {
+              <p class="text-seppia">Koło potrzebuje co najmniej jednego głosu.</p>
+            }
             @if (p.status === 'voting' && voteCount() < p.participants.length) {
               <button
                 type="button"

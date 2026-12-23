@@ -189,6 +189,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/polls/{id}/spin': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * @description Właściciel uruchamia koło od razu, bez czekania na brakujące głosy i gotowość.
+     *     Wymaga co najmniej jednego głosu.
+     */
+    post: operations['spinPoll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/polls/{id}/cancel': {
     parameters: {
       query?: never;
@@ -816,6 +838,29 @@ export interface operations {
     requestBody?: never;
     responses: {
       /** @description Zamknięto */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Poll'];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  spinPoll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Koło ruszyło */
       200: {
         headers: {
           [name: string]: unknown;

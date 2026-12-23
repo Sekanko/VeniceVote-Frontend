@@ -30,6 +30,7 @@ export class Api {
   vote = (id: string, optionIds: string[]) =>
     send(this.http.post<Poll>(`/api/polls/${id}/vote`, { optionIds }));
   closePoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/close`, null));
+  spinPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/spin`, null));
   cancelPoll = (id: string) => send(this.http.post<Poll>(`/api/polls/${id}/cancel`, null));
 
   templates = () => send(this.http.get<Template[]>('/api/templates'));
