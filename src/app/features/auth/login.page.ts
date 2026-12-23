@@ -19,7 +19,9 @@ const ERRORS: Record<string, string> = {
       @if (errorText(); as text) {
         <p role="alert" class="text-porpora mt-6 font-semibold">{{ text }}</p>
       }
-      <a class="btn btn-primary mt-8 px-8! text-xl" [href]="loginUrl()">Zaloguj przez Sekanko</a>
+      <a class="btn btn-primary mt-8 px-8! text-xl" [href]="loginUrl()"
+        >Zaloguj się przez SekankoAuth</a
+      >
     </section>
   `,
 })

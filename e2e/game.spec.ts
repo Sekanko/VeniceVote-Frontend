@@ -254,7 +254,8 @@ test('menu profilu: klawiatura, kliknięcie obok i wylogowanie', async ({ browse
   await expect(profile).toBeFocused();
 
   await profile.click();
-  await anna.getByRole('heading', { name: 'Pulpit' }).click();
+  // Menu zasłania na telefonie prawą część nagłówka, więc klikamy jego początek.
+  await anna.getByRole('heading', { name: 'Pulpit' }).click({ position: { x: 5, y: 5 } });
   await expect(history).toBeHidden();
 
   await fromProfile(anna, 'Historia');
@@ -263,5 +264,5 @@ test('menu profilu: klawiatura, kliknięcie obok i wylogowanie', async ({ browse
 
   await profile.click();
   await anna.getByRole('button', { name: 'Wyloguj' }).click();
-  await expect(anna.getByRole('link', { name: 'Zaloguj przez Sekanko' })).toBeVisible();
+  await expect(anna.getByRole('link', { name: 'Zaloguj się przez SekankoAuth' })).toBeVisible();
 });

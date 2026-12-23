@@ -42,7 +42,7 @@ export async function login(browser: Browser, name: string, options: Options = {
     throw error;
   });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Zaloguj przez Sekanko' }).click();
+  await page.getByRole('link', { name: 'Zaloguj się przez SekankoAuth' }).click();
   await page.getByRole('link', { name }).click();
   await expect(page.getByRole('heading', { name: 'Pulpit' })).toBeVisible();
   return page;
