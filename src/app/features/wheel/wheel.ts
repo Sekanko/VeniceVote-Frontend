@@ -12,17 +12,18 @@ import {
 import type { Slice, Spin } from '../../api/models';
 import { angleAt, endOf, formatShare } from './geometry';
 
-/** Pigmenty weneckich malarzy: tło wycinka i czytelny na nim kolor napisu. */
+/** Barwy strony, a dalej marmury i pigmenty w tej samej tonacji: tło wycinka i kolor napisu. */
 const PAINTS: [string, string][] = [
   ['#8b1e2d', '#fbf6ea'],
-  ['#e3c25a', '#1e1a17'],
+  ['#d8b24c', '#1e1a17'],
   ['#1f4e4a', '#fbf6ea'],
-  ['#d98f6c', '#1e1a17'],
-  ['#2b3f73', '#fbf6ea'],
-  ['#b9c08a', '#1e1a17'],
-  ['#6b3a5b', '#fbf6ea'],
-  ['#8fb5bd', '#1e1a17'],
+  ['#ead9b0', '#1e1a17'],
+  ['#6a5846', '#fbf6ea'],
+  ['#c98f72', '#1e1a17'],
+  ['#3a4a63', '#fbf6ea'],
+  ['#a9b08c', '#1e1a17'],
 ];
+const ARCHES = 24;
 const TURN = 2 * Math.PI;
 
 export function paintOf(index: number, count: number): [string, string] {
@@ -36,20 +37,36 @@ export function paintOf(index: number, count: number): [string, string] {
   host: { class: 'block' },
   template: `
     <div class="relative mx-auto aspect-square w-full max-w-lg">
-      <canvas #canvas class="size-full" role="img" [attr.aria-label]="description()"></canvas>
-      <!-- Wskaźnik: ostrze żeliwnego dziobu gondoli -->
+      <canvas
+        #canvas
+        class="size-full rounded-full shadow-[0_6px_18px_rgb(90_18_32/0.35)]"
+        role="img"
+        [attr.aria-label]="description()"
+      ></canvas>
+      <!-- Piasta i wskaźnik stoją, obraca się tylko tarcza. -->
+      <img
+        src="logo.svg"
+        alt=""
+        class="absolute top-1/2 left-1/2 w-[17%] -translate-1/2 rounded-full shadow-md"
+      />
+      <!-- Wskaźnik: odwrócony ośli łuk z trójliściem, jak w arkadzie nagłówka -->
       <svg
-        viewBox="0 0 40 56"
-        class="absolute top-0 left-1/2 w-[8%] -translate-x-1/2 drop-shadow-lg"
+        viewBox="0 0 40 70"
+        class="absolute -top-[2.5%] left-1/2 w-[11%] -translate-x-1/2 drop-shadow-md"
         aria-hidden="true"
       >
+        <g fill="#e3c25a" stroke="#5a1220" stroke-width="2" stroke-linejoin="round">
+          <circle cx="13" cy="12" r="5" />
+          <circle cx="27" cy="12" r="5" />
+          <circle cx="20" cy="7" r="5" />
+          <path
+            d="M20 68c-2-11-6-15-10-20-3-4-5-8-5-14 0-10 6-18 15-18s15 8 15 18c0 6-2 10-5 14-4 5-8 9-10 20z"
+          />
+        </g>
         <path
-          d="M20 55 9 24C5 12 11 2 20 2s15 10 11 22z"
-          fill="#fbf6ea"
-          stroke="#5a1220"
-          stroke-width="2.5"
+          d="M20 55c-2-6-10-11-10-21 0-7 4-12 10-12s10 5 10 12c0 10-8 15-10 21z"
+          fill="#8b1e2d"
         />
-        <circle cx="20" cy="16" r="5.500" fill="#c9a227" stroke="#5a1220" stroke-width="1.500" />
       </svg>
     </div>
   `,
@@ -128,13 +145,11 @@ function paintFace(slices: Slice[], size: number): HTMLCanvasElement {
   const c = face.getContext('2d');
   if (!c) return face;
   const half = size / 2;
-  const rim = size * 0.035;
-  const radius = half - rim;
+  const band = size * 0.035;
+  const radius = half - band;
   c.translate(half, half);
 
-  c.fillStyle = '#5a1220';
-  circle(c, half - 1);
-  c.fillStyle = '#10302e';
+  c.fillStyle = '#ead9b0';
   circle(c, radius);
 
   let start = -Math.PI / 2;
@@ -148,7 +163,7 @@ function paintFace(slices: Slice[], size: number): HTMLCanvasElement {
     c.fillStyle = paint;
     c.fill();
     if (slices.length > 1) {
-      c.strokeStyle = '#e3c25a';
+      c.strokeStyle = '#c9a227';
       c.lineWidth = Math.max(1, size * 0.004);
       c.stroke();
     }
@@ -156,19 +171,68 @@ function paintFace(slices: Slice[], size: number): HTMLCanvasElement {
     start = end;
   });
 
-  // Złote kulki na obręczy i piasta
-  c.fillStyle = '#c9a227';
-  for (let i = 0; i < 24; i++) {
-    c.save();
-    c.rotate((i / 24) * TURN);
-    c.translate(0, -half + rim / 2);
-    circle(c, rim * 0.24);
-    c.restore();
-  }
-  circle(c, size * 0.06);
-  c.fillStyle = '#5a1220';
-  circle(c, size * 0.045);
+  // Lekkie zaciemnienie ku brzegowi, żeby tarcza nie była płaska
+  const shade = c.createRadialGradient(0, 0, radius * 0.45, 0, 0, radius);
+  shade.addColorStop(0, 'rgb(30 26 23 / 0)');
+  shade.addColorStop(1, 'rgb(30 26 23 / 0.22)');
+  c.fillStyle = shade;
+  circle(c, radius);
+
+  arcade(c, half, radius);
   return face;
+}
+
+/** Arkada z nagłówka strony zwinięta w pierścień: ośle łuki na kolumnach, a nad każdym trójliść. */
+function arcade(c: CanvasRenderingContext2D, outer: number, radius: number): void {
+  const bay = TURN / ARCHES;
+  const unit = (radius * bay) / 48; // przęsło w public/arcade.svg ma 48 jednostek
+  const at = (x: number, y: number): [number, number] => {
+    const angle = (x / 48) * bay - Math.PI / 2;
+    const r = radius - y * unit;
+    return [r * Math.cos(angle), r * Math.sin(angle)];
+  };
+
+  // Jeden ciągły kontur, bo między osobnymi przęsłami prześwitywałyby szczeliny.
+  const contour = new Path2D();
+  contour.moveTo(...at(3, 41));
+  for (let i = 0; i < ARCHES; i++) {
+    const p = (x: number, y: number) => at(x + i * 48, y);
+    contour.lineTo(...p(3, 32));
+    contour.bezierCurveTo(...p(3, 23), ...p(8, 22), ...p(11, 18));
+    contour.bezierCurveTo(...p(17, 12), ...p(22, 10), ...p(24, 3));
+    contour.bezierCurveTo(...p(26, 10), ...p(31, 12), ...p(37, 18));
+    contour.bezierCurveTo(...p(40, 22), ...p(45, 23), ...p(45, 32));
+    contour.lineTo(...p(45, 41));
+    contour.lineTo(...p(51, 41));
+  }
+  contour.closePath();
+
+  const ring = new Path2D();
+  ring.arc(0, 0, outer - 1, 0, TURN);
+  ring.addPath(contour);
+  c.fillStyle = '#5a1220';
+  c.fill(ring, 'evenodd');
+
+  c.strokeStyle = '#c9a227';
+  c.lineJoin = 'round';
+  c.lineWidth = Math.max(1, unit * 1.3);
+  c.stroke(contour);
+  c.beginPath();
+  c.arc(0, 0, outer - 1.5 * c.lineWidth, 0, TURN);
+  c.stroke();
+
+  c.fillStyle = '#e3c25a';
+  for (let i = 0; i < ARCHES; i++) {
+    for (const [x, y] of [
+      [21.2, -3.4],
+      [26.8, -3.4],
+      [24, -7.6],
+    ]) {
+      c.beginPath();
+      c.arc(...at(x + i * 48, y), unit * 2.5, 0, TURN);
+      c.fill();
+    }
+  }
 }
 
 function circle(c: CanvasRenderingContext2D, radius: number): void {
@@ -188,7 +252,7 @@ function label(
   // Napis musi zmieścić się w wycinku; w bardzo wąskim go nie ma, ale jest na liście obok.
   const height = Math.min(radius * 0.11, 2 * Math.tan(Math.min(width, 2.5) / 2) * radius * 0.5);
   if (height < radius * 0.035) return;
-  const room = radius * 0.62; // między piastą a wskaźnikiem
+  const room = radius * 0.52; // między piastą a wskaźnikiem
   c.save();
   c.rotate(middle);
   c.fillStyle = ink;
@@ -205,9 +269,9 @@ function label(
   if (Math.cos(middle) < -0.001) {
     c.rotate(Math.PI);
     c.textAlign = 'left';
-    c.fillText(text, -radius * 0.78, 0);
+    c.fillText(text, -radius * 0.73, 0);
   } else {
-    c.fillText(text, radius * 0.78, 0);
+    c.fillText(text, radius * 0.73, 0);
   }
   c.restore();
 }

@@ -19,7 +19,7 @@
 }
 
 <div class="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-  <section class="dark-surface bg-laguna-dark text-carta p-4 sm:p-6" aria-label="Koło fortuny">
+  <section class="sheet sm:p-7!" aria-label="Koło fortuny">
     <app-wheel [slices]="slices()" [spin]="spin()" [now]="now" />
 
     <div class="mt-5 text-center" aria-live="polite">
@@ -32,14 +32,14 @@
         }
         @case ('countdown') {
           <p class="text-xl italic">Ballottino sięga do urny</p>
-          <p class="font-display text-oro-light text-5xl">{{ secondsLeft() }}</p>
+          <p class="font-display text-porpora text-5xl">{{ secondsLeft() }}</p>
         }
         @case ('spinning') {
           <p class="text-xl italic">Koło się kręci…</p>
         }
         @case ('done') {
           <p class="text-xl">Wygrało</p>
-          <p class="font-display text-oro-light text-3xl wrap-anywhere" data-testid="result">
+          <p class="font-display text-porpora text-3xl wrap-anywhere" data-testid="result">
             {{ winner()?.label }}
           </p>
         }
@@ -61,7 +61,7 @@
       >
         Gotowość
       </button>
-      <p class="mt-2 text-center">
+      <p class="text-seppia mt-2 text-center">
         {{ player.ready ? 'Kliknij ponownie, aby się wycofać.' : 'Kliknij, gdy możemy zaczynać.' }}
       </p>
     }
@@ -70,7 +70,7 @@
       @for (slice of slices(); track slice.optionId; let i = $index) {
         <li class="flex items-baseline gap-2">
           <span
-            class="size-3.5 shrink-0 self-center border border-white/60"
+            class="size-3.5 shrink-0 self-center border-seppia/60 border"
             [style.background]="paint(i, slices().length)[0]"
             aria-hidden="true"
           ></span>
